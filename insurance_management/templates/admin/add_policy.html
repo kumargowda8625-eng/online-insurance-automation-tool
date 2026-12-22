@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Add Policy - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-file-contract" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Add New Insurance Policy</h2>
+            <p>Create a new policy for customers</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('add_policy') }}">
+            <div class="form-group">
+                <label for="category_id"><i class="fas fa-folder"></i> Category *</label>
+                <select class="form-control" id="category_id" name="category_id" required>
+                    <option value="">Select a category</option>
+                    {% if categories %}
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    {% else %}
+                        <option value="" disabled>No categories available</option>
+                    {% endif %}
+                </select>
+                {% if not categories %}
+                    <small class="text-danger">Please create a category first before adding policies.</small>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="policy_name"><i class="fas fa-tag"></i> Policy Name *</label>
+                <input type="text" class="form-control" id="policy_name" name="policy_name" required 
+                       placeholder="e.g., Secure Life Plus">
+            </div>
+            
+            <div class="form-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea class="form-control" id="description" name="description" rows="4" 
+                          placeholder="Describe what this policy covers..."></textarea>
+            </div>
+            
+            <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="coverage_amount"><i class="fas fa-dollar-sign"></i> Coverage Amount ($) *</label>
+                    <input type="number" class="form-control" id="coverage_amount" name="coverage_amount" step="0.01" required 
+                           placeholder="e.g., 1000000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="premium_amount"><i class="fas fa-dollar-sign"></i> Premium Amount ($/month) *</label>
+                    <input type="number" class="form-control" id="premium_amount" name="premium_amount" step="0.01" required 
+                           placeholder="e.g., 50.00">
+                </div>
+            </div>
+            
+            <div class="row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="policy_term"><i class="fas fa-clock"></i> Policy Term (years) *</label>
+                    <input type="number" class="form-control" id="policy_term" name="policy_term" required 
+                           placeholder="e.g., 20" value="1" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="min_age"><i class="fas fa-child"></i> Minimum Age *</label>
+                    <input type="number" class="form-control" id="min_age" name="min_age" required 
+                           placeholder="e.g., 18" value="18" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_age"><i class="fas fa-user"></i> Maximum Age *</label>
+                    <input type="number" class="form-control" id="max_age" name="max_age" required 
+                           placeholder="e.g., 65" value="65" min="1">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="features"><i class="fas fa-list"></i> Features (one per line)</label>
+                <textarea class="form-control" id="features" name="features" rows="5" 
+                          placeholder="Accidental death benefit&#10;Critical illness cover&#10;Premium waiver"></textarea>
+                <small class="text-muted">Enter each feature on a new line</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="status"><i class="fas fa-toggle-on"></i> Status</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="active" selected>Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-save"></i> Add Policy
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ url_for('admin_policies') }}" style="color: var(--secondary-color);">
+                    <i class="fas fa-arrow-left"></i> Back to Policies
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

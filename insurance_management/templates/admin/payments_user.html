@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Payment History - User{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">Payment History for User #{{ user_id }}</h1>
+    <a href="{{ url_for('admin_payments') }}" class="btn btn-secondary mb-3">← Back to All Payments</a>
+    
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Policy</th>
+                        <th>Amount</th>
+                        <th>Payment Date</th>
+                        <th>Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.transaction_id }}</td>
+                        <td>{{ payment.policy_name }} ({{ payment.policy_number }})</td>
+                        <td>₹{{ "%.2f"|format(payment.amount) }}</td>
+                        <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ payment.payment_method }}</td>
+                    </tr>
+                    {% else %}
+                        <tr><td colspan="5" style="text-align: center;">No payments found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

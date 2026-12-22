@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Test User Status - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-user-cog" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Test User Status Change</h2>
+            <p>Change user: <strong>{{ user.full_name }}</strong></p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('update_user', user_id=user.id) }}">
+            <!-- Current Status Display -->
+            <div class="form-group">
+                <label>Current Status:</label>
+                <div style="padding: 15px; border-radius: 5px; {% if user.is_active %}background: #d4edda; color: #155724; border: 1px solid #c3e6cb;{% else %}background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;{% endif %}">
+                    <i class="fas {% if user.is_active %}fa-check-circle{% else %}fa-ban{% endif %}"></i>
+                    {% if user.is_active %}
+                        <strong>ACTIVE</strong> - User can login
+                    {% else %}
+                        <strong>BLOCKED</strong> - User cannot login
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Status Toggle -->
+            <div class="form-group">
+                <label>Change Status:</label>
+                <div style="display: flex; gap: 20px; margin-top: 10px;">
+                    <label style="flex: 1; padding: 15px; border: 2px solid #28a745; border-radius: 8px; text-align: center; {% if user.is_active %}background: #28a745; color: white;{% endif %}">
+                        <input type="radio" name="is_active" value="on" {% if user.is_active %}checked{% endif %} style="margin-right: 8px;">
+                        <i class="fas fa-check-circle"></i> Active
+                    </label>
+                    
+                    <label style="flex: 1; padding: 15px; border: 2px solid #dc3545; border-radius: 8px; text-align: center; {% if not user.is_active %}background: #dc3545; color: white;{% endif %}">
+                        <input type="radio" name="is_active" value="off" {% if not user.is_active %}checked{% endif %} style="margin-right: 8px;">
+                        <i class="fas fa-ban"></i> Blocked
+                    </label>
+                </div>
+            </div>
+            
+            <!-- Hidden fields to preserve other user data -->
+            <input type="hidden" name="full_name" value="{{ user.full_name }}">
+            <input type="hidden" name="email" value="{{ user.email }}">
+            <input type="hidden" name="phone" value="{{ user.phone or '' }}">
+            <input type="hidden" name="address" value="{{ user.address or '' }}">
+            <input type="hidden" name="dob" value="{{ user.date_of_birth }}">
+            <input type="hidden" name="occupation" value="{{ user.occupation or '' }}">
+            <input type="hidden" name="income" value="{{ user.annual_income or 0 }}">
+            
+            <!-- Submit Button -->
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+                    <i class="fas fa-save"></i> Update User Status
+                </button>
+            </div>
+        </form>
+        
+        <!-- Back Button -->
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Users List
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.3s;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+        text-decoration: none;
+        color: white;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    label {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    label:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    
+    input[type="radio"] {
+        cursor: pointer;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Claim - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-file-invoice" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Submit Insurance Claim</h2>
+            <p>Policy: {{ policy.policy_name }}</p>
+        </div>
+        
+        <div style="background: var(--light-bg); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+            <h3>Policy Summary</h3>
+            <p><strong>Policy Name:</strong> {{ policy.policy_name }}</p>
+            <p><strong>Coverage Amount:</strong> ₹{{ "%.2f"|format(policy.coverage_amount|float) if policy.coverage_amount else '0.00' }}</p>
+            <p><strong>Policy Start Date:</strong> {{ policy.policy_start_date.strftime('%Y-%m-%d') if policy.policy_start_date else 'N/A' }}</p>
+            <p><strong>Policy End Date:</strong> {{ policy.policy_end_date.strftime('%Y-%m-%d') if policy.policy_end_date else 'N/A' }}</p>
+            <p><strong>Nominee:</strong> {{ policy.nominee_name }} ({{ policy.nominee_relation }})</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('apply_claim', user_policy_id=policy.id) }}" enctype="multipart/form-data">
+            <!-- Claim Information Section -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: var(--secondary-color); margin-bottom: 20px;">Claim Information</h3>
+                
+                <div class="form-group">
+                    <label for="claim_amount"><i class="fas fa-rupee-sign"></i> Claim Amount *</label>
+                    <input type="number" class="form-control" id="claim_amount" name="claim_amount" step="0.01" required 
+                           placeholder="Enter claim amount" max="{{ policy.coverage_amount }}">
+                    <small class="text-muted">Maximum claimable amount: ₹{{ "%.2f"|format(policy.coverage_amount|float) if policy.coverage_amount else '0.00' }}</small>
+                </div>
+                
+                <div class="form-group">
+    <label for="claim_type"><i class="fas fa-list"></i> Claim Type *</label>
+    <select class="form-control" id="claim_type" name="claim_type" required>
+        <option value="">Select Claim Type</option>
+        <!-- Life Insurance -->
+        <option value="death">☠️ Death Claim</option>
+        <option value="critical_illness">❤️ Critical Illness Claim</option>
+        <option value="permanent_disability">♿ Permanent Disability</option>
+        <option value="accidental_death">💥 Accidental Death (Double Benefit)</option>
+        <option value="terminal_illness">🕊️ Terminal Illness Advance</option>
+        <option value="maturity_benefit">🎂 Maturity Benefit</option>
+
+        <!-- Health Insurance -->
+        <option value="hospitalization">🏥 Hospitalization</option>
+        <option value="surgery">🔪 Surgery</option>
+        <option value="daycare_procedure">🏥 Daycare Procedure</option>
+        <option value="maternity">🤰 Maternity & Newborn Cover</option>
+        <option value="opd_consultation">🩺 OPD Consultation</option>
+        <option value="diagnostic_tests">🔬 Diagnostic Tests</option>
+        <option value="pre_post_hospitalization">🏨 Pre/Post Hospitalization</option>
+        <option value="domiciliary_treatment">🏠 Domiciliary Treatment</option>
+        <option value="ayush_treatment">🌿 AYUSH Treatment</option>
+        <option value="covid_19">🦠 COVID-19 Claim</option>
+        <option value="mental_health">🧠 Mental Health / Psychiatric</option>
+
+        <!-- Motor Insurance -->
+        <option value="own_damage">🚗 Own Damage (Repair/Total Loss)</option>
+        <option value="third_party_liability">🚛 Third Party Liability</option>
+        <option value="theft">🔑 Theft of Vehicle</option>
+        <option value="natural_calamity">🌊 Natural Calamity (Flood/Earthquake)</option>
+        <option value="fire_explosion">🔥 Fire / Explosion</option>
+        <option value="vandalism">🪚 Vandalism / Riot</option>
+        <option value="personal_accident_driver">🧍 Personal Accident (Driver)</option>
+
+        <!-- Travel Insurance -->
+        <option value="trip_cancellation">✈️ Trip Cancellation</option>
+        <option value="medical_emergency_abroad">🚑 Medical Emergency Abroad</option>
+        <option value="lost_luggage">🧳 Lost / Delayed Luggage</option>
+        <option value="flight_delay">⏱️ Flight Delay</option>
+        <option value="emergency_evacuation">🚁 Emergency Evacuation</option>
+        <option value="passport_loss">🛂 Lost Passport / Documents</option>
+        <option value="missed_connection">🚌 Missed Connection</option>
+
+        <!-- Home Insurance -->
+        <option value="property_damage_fire">🏠 Fire / Lightning Damage</option>
+        <option value="burglary_theft">🔓 Burglary / Theft of Contents</option>
+        <option value="flood_storm">🌊 Flood / Storm / Cyclone</option>
+        <option value="earthquake">🌍 Earthquake Damage</option>
+        <option value="glass_breakage">🪞 Glass Breakage</option>
+        <option value="temporary_relocation">🏨 Temporary Relocation</option>
+        <option value="rental_loss">🏢 Loss of Rent</option>
+
+        <!-- Pet Insurance -->
+        <option value="pet_illness">🐕 Pet Illness / Disease</option>
+        <option value="pet_accident">🐈 Pet Accident / Injury</option>
+        <option value="pet_surgery">🐾 Pet Surgery</option>
+        <option value="pet_hospitalization">🏥 Pet Hospitalization</option>
+        <option value="pet_theft_loss">🔍 Pet Theft / Loss</option>
+
+        <!-- Cyber Insurance -->
+        <option value="data_breach">💻 Data Breach / Hacking</option>
+        <option value="ransomware">🔐 Ransomware Attack</option>
+        <option value="cyber_extortion">💰 Cyber Extortion</option>
+        <option value="business_interruption_cyber">📉 Business Interruption (Cyber)</option>
+        <option value="identity_theft">🆔 Identity Theft</option>
+
+        <!-- Business & Liability -->
+        <option value="public_liability">⚖️ Public Liability</option>
+        <option value="professional_indemnity">📄 Professional Indemnity</option>
+        <option value="product_liability">🏭 Product Liability</option>
+        <option value="employee_injury">👷 Employee Injury (Workers Comp)</option>
+        <option value="directors_officers_liability">👔 Directors & Officers Liability</option>
+
+        <!-- Crop / Agriculture -->
+        <option value="crop_failure_drought">🌾 Crop Failure (Drought)</option>
+        <option value="crop_loss_flood">🌧️ Crop Loss (Flood / Excess Rain)</option>
+        <option value="pest_disease">🐛 Pest / Disease Infestation</option>
+        <option value="hailstorm_damage">☄️ Hailstorm Damage</option>
+        <option value="fire_crop">🔥 Crop Fire</option>
+
+        <!-- Marine Cargo -->
+        <option value="total_loss_cargo">🚢 Total Loss of Cargo</option>
+        <option value="partial_loss_cargo">📦 Partial Loss / Damage</option>
+        <option value="general_average">⚓ General Average</option>
+        <option value="theft_cargo">🏴‍☠️ Theft of Cargo</option>
+        <option value="delay_in_transit">⏰ Delay in Transit</option>
+
+        <!-- Other Specialised -->
+        <option value="kidnap_ransom">🎭 Kidnap & Ransom</option>
+        <option value="wedding_cancellation">💒 Wedding Cancellation / Postponement</option>
+        <option value="event_cancellation">🎤 Event Cancellation</option>
+        <option value="aviation_accident">✈️ Aviation Accident (Hull/Liability)</option>
+        <option value="trade_credit_default">💳 Trade Credit / Buyer Default</option>
+        <option value="political_risk_expropriation">🏛️ Political Risk / Expropriation</option>
+        <option value="gadget_damage">📱 Gadget Accidental Damage</option>
+        <option value="boat_damage">⛵ Boat / Watercraft Damage</option>
+        <option value="fine_art_damage">🖼️ Fine Art / Antique Damage</option>
+    </select>
+</div>
+                
+                <div class="form-group">
+                    <label for="incident_date"><i class="fas fa-calendar"></i> Date of Incident *</label>
+                    <input type="date" class="form-control" id="incident_date" name="incident_date" required 
+                           max="{{ now().strftime('%Y-%m-%d') }}">
+                    <small class="text-muted">Please enter the date when the incident occurred</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="incident_description"><i class="fas fa-pen"></i> Reason for Claim *</label>
+                    <textarea class="form-control" id="incident_description" name="incident_description" rows="5" required 
+                              placeholder="Please describe the incident in detail..."></textarea>
+                    <small class="text-muted">Please ensure the field above is filled with complete details of the incident</small>
+                </div>
+            </div>
+            
+            <!-- Supporting Documents Section -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: var(--secondary-color); margin-bottom: 20px;">Supporting Documents</h3>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-id-card"></i> Identity Proof</label>
+                    <div style="border: 2px dashed var(--secondary-color); padding: 20px; text-align: center; border-radius: 10px;">
+                        <input type="file" id="identity_proof" name="identity_proof" style="display: none;">
+                        <div onclick="document.getElementById('identity_proof').click()" style="cursor: pointer;">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                            <p>Choose File <span style="color: var(--secondary-color);">Browse</span></p>
+                            <span id="identity_proof_name" style="color: #666;">No file chosen</span>
+                        </div>
+                        <small class="text-muted">Supported formats: PDF, JPG, PNG (Max 5MB)</small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-file-alt"></i> Incident Report / FIR (if applicable)</label>
+                    <div style="border: 2px dashed var(--secondary-color); padding: 20px; text-align: center; border-radius: 10px;">
+                        <input type="file" id="incident_report" name="incident_report" style="display: none;">
+                        <div onclick="document.getElementById('incident_report').click()" style="cursor: pointer;">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--secondary-color); margin-bottom: 10px;"></i>
+                            <p>Choose File <span style="color: var(--secondary-color);">Browse</span></p>
+                            <span id="incident_report_name" style="color: #666;">No file chosen</span>
+                        </div>
+                        <small class="text-muted">Supported formats: PDF, JPG, PNG (Max 5MB)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bank Details for Settlement Section -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: var(--secondary-color); margin-bottom: 20px;">Bank Details for Settlement</h3>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label for="account_holder"><i class="fas fa-user"></i> Account Holder Name *</label>
+                        <input type="text" class="form-control" id="account_holder" name="account_holder" required 
+                               placeholder="Enter account holder name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bank_name"><i class="fas fa-university"></i> Bank Name *</label>
+                        <input type="text" class="form-control" id="bank_name" name="bank_name" required 
+                               placeholder="Enter bank name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="account_number"><i class="fas fa-credit-card"></i> Account Number *</label>
+                        <input type="text" class="form-control" id="account_number" name="account_number" required 
+                               placeholder="Enter account number">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ifsc_code"><i class="fas fa-code"></i> IFSC Code *</label>
+                        <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" required 
+                               placeholder="Enter IFSC code">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Declaration Section -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: var(--secondary-color); margin-bottom: 20px;">Declaration</h3>
+                
+                <div class="form-group">
+                    <p style="background: #e9ecef; padding: 15px; border-radius: 5px; font-style: italic;">
+                        I hereby declare that all information provided is true and correct. I understand that providing false information may result in claim rejection and policy cancellation.
+                    </p>
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="declaration" name="declaration" required style="width: 20px; height: 20px;">
+                    <label for="declaration" style="margin: 0;">I confirm that all information provided is true and correct</label>
+                </div>
+            </div>
+            
+            <!-- Cancel and Submit Buttons -->
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <div style="flex: 1;">
+                    <a href="{{ url_for('my_applications') }}" class="btn btn-secondary" style="width: 100%;">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+                <div style="flex: 1;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fas fa-paper-plane"></i> Submit Claim
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Claim Guidelines Section -->
+    <div class="card" style="margin-top: 30px;">
+        <div class="card-header">
+            <h3>Claim Guidelines</h3>
+        </div>
+        <div style="padding: 20px;">
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <div style="width: 30px; height: 30px; background: var(--secondary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px;">1</div>
+                <div>Submit your claim with accurate details and supporting documents</div>
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <div style="width: 30px; height: 30px; background: var(--secondary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px;">2</div>
+                <div>Our team will review your claim within 5-7 business days</div>
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <div style="width: 30px; height: 30px; background: var(--secondary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px;">3</div>
+                <div>You'll be notified of the claim decision via email</div>
+            </div>
+            <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                <div style="width: 30px; height: 30px; background: var(--secondary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px;">4</div>
+                <div>Approved claims will be processed for payment within 10 business days</div>
+            </div>
+            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+                <i class="fas fa-exclamation-triangle" style="color: #856404;"></i>
+                <strong>Important:</strong> Please ensure all documents are clear and legible. Incomplete claims may be rejected.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- File upload display script -->
+<script>
+// Display selected file names
+document.getElementById('identity_proof').addEventListener('change', function(e) {
+    let fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+    document.getElementById('identity_proof_name').textContent = fileName;
+});
+
+document.getElementById('incident_report').addEventListener('change', function(e) {
+    let fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+    document.getElementById('incident_report_name').textContent = fileName;
+});
+</script>
+{% endblock %}

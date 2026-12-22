@@ -1,0 +1,613 @@
+<!-- templates/admin/view_user.html -->
+{% extends "base.html" %}
+
+{% block title %}View User - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 50px auto;">
+    <div class="premium-card">
+        <div class="premium-card-header">
+            <div class="header-icon">
+                {% if user.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/users/' + user.profile_pic) }}" 
+                         alt="{{ user.full_name }}" 
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                {% else %}
+                    <i class="fas fa-user-circle"></i>
+                {% endif %}
+            </div>
+            <h2 class="premium-title">User Details</h2>
+            <p class="premium-subtitle">Viewing information for: <strong>{{ user.full_name }}</strong></p>
+        </div>
+        
+        <div class="premium-card-body">
+            <!-- User Information Grid (unchanged) -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-id-card"></i>
+                        <span>User ID</span>
+                    </div>
+                    <div class="info-value">#{{ user.id }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-user"></i>
+                        <span>Username</span>
+                    </div>
+                    <div class="info-value">{{ user.username }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-user-tag"></i>
+                        <span>Full Name</span>
+                    </div>
+                    <div class="info-value">{{ user.full_name }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-envelope"></i>
+                        <span>Email</span>
+                    </div>
+                    <div class="info-value">{{ user.email }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-phone"></i>
+                        <span>Phone</span>
+                    </div>
+                    <div class="info-value">{{ user.phone or 'N/A' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Date of Birth</span>
+                    </div>
+                    <div class="info-value">{{ user.date_of_birth.strftime('%d-%m-%Y') if user.date_of_birth else 'N/A' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Occupation</span>
+                    </div>
+                    <div class="info-value">{{ user.occupation or 'N/A' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-coins"></i>
+                        <span>Annual Income</span>
+                    </div>
+                    <div class="info-value">₹{{ "%.2f"|format(user.annual_income|float) if user.annual_income else '0.00' }}</div>
+                </div>
+                
+                <div class="info-item full-width">
+                    <div class="info-label">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Address</span>
+                    </div>
+                    <div class="info-value">{{ user.address or 'N/A' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-clock"></i>
+                        <span>Joined Date</span>
+                    </div>
+                    <div class="info-value">{{ user.created_at.strftime('%d-%m-%Y %H:%M') if user.created_at else 'N/A' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Status</span>
+                    </div>
+                    <div class="info-value">
+                        {% if user.is_active %}
+                            <span class="premium-badge premium-badge-success">
+                                <i class="fas fa-check-circle"></i> Active
+                            </span>
+                        {% else %}
+                            <span class="premium-badge premium-badge-danger">
+                                <i class="fas fa-ban"></i> Inactive
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">
+                        <i class="fas fa-history"></i>
+                        <span>Last Login</span>
+                    </div>
+                    <div class="info-value">{{ user.last_login.strftime('%d-%m-%Y %H:%M') if user.last_login else 'Never' }}</div>
+                </div>
+            </div>
+            
+            <!-- Statistics Section -->
+            <div class="stats-section">
+                <h3 class="stats-title">
+                    <i class="fas fa-chart-line"></i>
+                    User Statistics
+                </h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Total Policies</span>
+                            <span class="stat-value">{{ user_stats.total_policies if user_stats else '0' }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Approved</span>
+                            <span class="stat-value">{{ user_stats.approved_policies if user_stats else '0' }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Pending</span>
+                            <span class="stat-value">{{ user_stats.pending_policies if user_stats else '0' }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Avg Rating</span>
+                            <span class="stat-value">{{ user_stats.avg_rating if user_stats else '0' }}/5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Policies Section -->
+            {% if recent_policies %}
+            <div class="recent-section">
+                <h3 class="recent-title">
+                    <i class="fas fa-history"></i>
+                    Recent Policies
+                </h3>
+                <div class="table-container">
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Policy Name</th>
+                                <th>Application Date</th>
+                                <th>Status</th>
+                                <th>Premium</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for policy in recent_policies %}
+                            <tr>
+                                <td>{{ policy.policy_name }}</td>
+                                <td>{{ policy.application_date.strftime('%d-%m-%Y') }}</td>
+                                <td>
+                                    {% if policy.status == 'approved' %}
+                                        <span class="premium-badge premium-badge-success">Approved</span>
+                                    {% elif policy.status == 'pending' %}
+                                        <span class="premium-badge premium-badge-warning">Pending</span>
+                                    {% elif policy.status == 'rejected' %}
+                                        <span class="premium-badge premium-badge-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>₹{{ "%.2f"|format(policy.premium_amount|float) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{{ url_for('update_user', user_id=user.id) }}" class="premium-btn premium-btn-primary">
+                    <i class="fas fa-edit"></i> Edit User
+                </a>
+                <a href="{{ url_for('admin_users') }}" class="premium-btn premium-btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Users
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --premium-gold: #D4AF37;
+    --premium-dark-gold: #AA8C2F;
+    --premium-navy: #1A2B3C;
+    --premium-deep-blue: #0F1A26;
+    --premium-cream: #F5F0E6;
+    --premium-burgundy: #800020;
+    --premium-charcoal: #2C3E50;
+    --premium-silver: #E8E8E8;
+    --premium-white: #FFFFFF;
+    --premium-shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Premium Card */
+.premium-card {
+    background: linear-gradient(135deg, var(--premium-white), var(--premium-cream));
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px var(--premium-shadow);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    position: relative;
+}
+
+.premium-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--premium-gold), var(--premium-burgundy), var(--premium-gold));
+}
+
+.premium-card-header {
+    background: linear-gradient(135deg, var(--premium-navy), var(--premium-deep-blue));
+    padding: 40px 30px;
+    text-align: center;
+    position: relative;
+}
+
+.header-icon {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, var(--premium-gold), var(--premium-dark-gold));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+    overflow: hidden;
+}
+
+.header-icon i {
+    font-size: 3.5rem;
+    color: var(--premium-white);
+}
+
+.premium-title {
+    color: var(--premium-white);
+    font-size: 2rem;
+    margin-bottom: 10px;
+    font-family: 'Playfair Display', serif;
+}
+
+.premium-subtitle {
+    color: var(--premium-gold);
+    font-size: 1.1rem;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.premium-card-body {
+    padding: 40px;
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.info-item {
+    background: linear-gradient(135deg, var(--premium-white), #FAF6F0);
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 4px solid var(--premium-gold);
+    box-shadow: 0 5px 15px var(--premium-shadow);
+    transition: transform 0.3s ease;
+}
+
+.info-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15);
+}
+
+.info-item.full-width {
+    grid-column: 1 / -1;
+}
+
+.info-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: var(--premium-charcoal);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-label i {
+    color: var(--premium-gold);
+    font-size: 1rem;
+}
+
+.info-value {
+    font-size: 1.2rem;
+    color: var(--premium-navy);
+    font-weight: 500;
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Premium Badges */
+.premium-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.premium-badge-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: var(--premium-white);
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+}
+
+.premium-badge-danger {
+    background: linear-gradient(135deg, #dc3545, #c82333);
+    color: var(--premium-white);
+    box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+}
+
+.premium-badge-warning {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: var(--premium-navy);
+    box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);
+}
+
+/* Statistics Section */
+.stats-section {
+    margin: 40px 0;
+    padding: 30px;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.05), rgba(128, 0, 32, 0.05));
+    border-radius: 15px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+.stats-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--premium-navy);
+    font-size: 1.3rem;
+    margin-bottom: 25px;
+    font-family: 'Playfair Display', serif;
+}
+
+.stats-title i {
+    color: var(--premium-gold);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: var(--premium-white);
+    padding: 20px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 5px 15px var(--premium-shadow);
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--premium-gold), var(--premium-dark-gold));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon i {
+    font-size: 1.5rem;
+    color: var(--premium-white);
+}
+
+.stat-details {
+    flex: 1;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--premium-charcoal);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--premium-navy);
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Premium Table */
+.premium-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--premium-white);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px var(--premium-shadow);
+}
+
+.premium-table thead {
+    background: linear-gradient(135deg, var(--premium-navy), var(--premium-deep-blue));
+    color: var(--premium-white);
+}
+
+.premium-table th {
+    padding: 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.9rem;
+}
+
+.premium-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--premium-silver);
+}
+
+.premium-table tbody tr:hover {
+    background: rgba(212, 175, 55, 0.05);
+}
+
+/* Action Buttons */
+.action-buttons {
+    margin-top: 40px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.premium-btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.premium-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.premium-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.premium-btn-primary {
+    background: linear-gradient(135deg, var(--premium-gold), var(--premium-dark-gold));
+    color: var(--premium-white);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.premium-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+.premium-btn-secondary {
+    background: linear-gradient(135deg, var(--premium-charcoal), var(--premium-navy));
+    color: var(--premium-white);
+    box-shadow: 0 4px 15px rgba(44, 62, 80, 0.3);
+}
+
+.premium-btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(44, 62, 80, 0.4);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .premium-card-body {
+        padding: 20px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+    }
+
+    .premium-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .premium-table {
+        min-width: 600px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

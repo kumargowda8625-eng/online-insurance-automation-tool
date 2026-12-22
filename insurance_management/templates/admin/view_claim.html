@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+
+{% block title %}View Claim - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <i class="fas fa-file-invoice" style="font-size: 4rem; margin-bottom: 20px;"></i>
+            <h2>Claim Details</h2>
+            <p>Claim #{{ claim.claim_number }}</p>
+        </div>
+        
+        <div style="padding: 30px;">
+            <!-- Status Badge -->
+            <div style="text-align: center; margin-bottom: 30px;">
+                {% if claim.status == 'approved' %}
+                    <span class="badge badge-success" style="font-size: 1rem; padding: 10px 20px;">APPROVED</span>
+                {% elif claim.status == 'pending' %}
+                    <span class="badge badge-warning" style="font-size: 1rem; padding: 10px 20px;">PENDING</span>
+                {% elif claim.status == 'rejected' %}
+                    <span class="badge badge-danger" style="font-size: 1rem; padding: 10px 20px;">REJECTED</span>
+                {% endif %}
+            </div>
+            
+            <!-- Claim Information -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Claim Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <p><strong>Claim Number:</strong> {{ claim.claim_number }}</p>
+                        <p><strong>Claim Type:</strong> {{ claim.claim_type|upper }}</p>
+                        <p><strong>Claim Amount:</strong> ₹{{ "%.2f"|format(claim.claim_amount|float) }}</p>
+                    </div>
+                    <div>
+                        <p><strong>Incident Date:</strong> {{ claim.incident_date.strftime('%Y-%m-%d') if claim.incident_date else 'N/A' }}</p>
+                        <p><strong>Submitted on:</strong> {{ claim.created_at.strftime('%Y-%m-%d') if claim.created_at else 'N/A' }}</p>
+                        {% if claim.status == 'approved' %}
+                        <p><strong>Approved Amount:</strong> ₹{{ "%.2f"|format(claim.approved_amount|float) if claim.approved_amount else '0.00' }}</p>
+                        <p><strong>Submitted on:</strong> {{ claim.created_at.strftime('%Y-%m-%d') if claim.created_at else 'N/A' }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <p><strong>Incident Description:</strong> {{ claim.incident_description }}</p>
+            </div>
+            
+            <!-- User Information -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">User Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <p><strong>Full Name:</strong> {{ claim.full_name }}</p>
+                        <p><strong>Email:</strong> {{ claim.email }}</p>
+                        <p><strong>Phone:</strong> {{ claim.phone or 'N/A' }}</p>
+                    </div>
+                    <div>
+                        <p><strong>Address:</strong> {{ claim.address or 'N/A' }}</p>
+                        <p><strong>Nominee:</strong> {{ claim.nominee_name }} ({{ claim.nominee_relation }})</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Policy Information -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Policy Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <p><strong>Policy Name:</strong> {{ claim.policy_name }}</p>
+                        <p><strong>Policy Number:</strong> {{ claim.policy_number }}</p>
+                    </div>
+                    <div>
+                        <p><strong>Coverage Amount:</strong> ₹{{ "%.2f"|format(claim.coverage_amount|float) }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bank Details -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px;">Bank Details for Settlement</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <p><strong>Account Holder:</strong> {{ claim.account_holder }}</p>
+                        <p><strong>Bank Name:</strong> {{ claim.bank_name }}</p>
+                    </div>
+                    <div>
+                        <p><strong>Account Number:</strong> {{ claim.account_number }}</p>
+                        <p><strong>IFSC Code:</strong> {{ claim.ifsc_code }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Comments -->
+            {% if claim.comments %}
+            <div style="background: #fff3cd; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 4px solid #ffc107;">
+                <h4 style="color: #856404; margin-bottom: 10px;">Admin Remarks</h4>
+                <p style="color: #856404;">{{ claim.comments }}</p>
+            </div>
+            {% endif %}
+            
+            <!-- Action Buttons for Pending Claims -->
+            {% if claim.status == 'pending' %}
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <div style="flex: 1;">
+                    <button class="btn btn-success" style="width: 100%;" onclick="showApproveModal({{ claim.id }}, '{{ claim.claim_number }}', {{ claim.claim_amount }})">
+                        <i class="fas fa-check"></i> Approve Claim
+                    </button>
+                </div>
+                <div style="flex: 1;">
+                    <button class="btn btn-danger" style="width: 100%;" onclick="showRejectModal({{ claim.id }}, '{{ claim.claim_number }}')">
+                        <i class="fas fa-times"></i> Reject Claim
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Back Button -->
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ url_for('admin_claims') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Claims
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Claim Modal -->
+<div id="approveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-check-circle" style="color: #28a745;"></i> Approve Claim</h3>
+            <span class="close" onclick="closeModal('approveModal')">&times;</span>
+        </div>
+        <form method="POST" action="" id="approveForm">
+            <div class="modal-body">
+                <p><strong>Claim Number:</strong> <span id="approveClaimNumber"></span></p>
+                
+                <div class="form-group">
+                    <label for="approved_amount">Approved Amount (₹) *</label>
+                    <input type="number" class="form-control" id="approved_amount" name="approved_amount" 
+                           step="0.01" min="0" required placeholder="Enter approved amount">
+                </div>
+                
+                <div class="form-group">
+                    <label for="approve_comments">Comments / Remarks:</label>
+                    <textarea class="form-control" id="approve_comments" name="comments" rows="3" 
+                              placeholder="Enter any comments..."></textarea>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Note:</strong> The approved amount will be transferred to the claimant's bank account.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('approveModal')">Cancel</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Confirm Approval
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject Claim Modal -->
+<div id="rejectModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-times-circle" style="color: #dc3545;"></i> Reject Claim</h3>
+            <span class="close" onclick="closeModal('rejectModal')">&times;</span>
+        </div>
+        <form method="POST" action="" id="rejectForm">
+            <div class="modal-body">
+                <p><strong>Claim Number:</strong> <span id="rejectClaimNumber"></span></p>
+                
+                <div class="form-group">
+                    <label for="reject_comments">Reason for Rejection: <span style="color: red;">*</span></label>
+                    <textarea class="form-control" id="reject_comments" name="comments" rows="4" 
+                              placeholder="Please provide the reason for rejection..." required></textarea>
+                </div>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Note:</strong> The claimant will be notified with this rejection reason.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancel</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Confirm Rejection
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background: white;
+    margin: 50px auto;
+    padding: 0;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 2px solid #ecf0f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #95a5a6;
+}
+
+.close:hover {
+    color: #34495e;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 20px;
+    border-top: 2px solid #ecf0f1;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ecf0f1;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.badge-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.badge-danger {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+</style>
+
+<script>
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+// Show Approve Modal
+function showApproveModal(claimId, claimNumber, claimAmount) {
+    document.getElementById('approveForm').action = `/admin/claim/approve/${claimId}`;
+    document.getElementById('approveClaimNumber').textContent = claimNumber;
+    document.getElementById('approved_amount').value = claimAmount;
+    document.getElementById('approved_amount').max = claimAmount;
+    document.getElementById('approveModal').style.display = 'block';
+}
+
+// Show Reject Modal
+function showRejectModal(claimId, claimNumber) {
+    document.getElementById('rejectForm').action = `/admin/claim/reject/${claimId}`;
+    document.getElementById('rejectClaimNumber').textContent = claimNumber;
+    document.getElementById('rejectModal').style.display = 'block';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

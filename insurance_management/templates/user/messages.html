@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}My Messages - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 40px auto;">
+    <h1 style="margin-bottom: 30px;">My Messages</h1>
+    
+    {% if messages %}
+        {% for msg in messages %}
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="card-header" style="background: #f8f9fa;">
+                <strong>Sent on:</strong> {{ msg.created_at.strftime('%Y-%m-%d %H:%M') }}
+                <span class="badge {% if msg.status == 'replied' %}badge-success{% else %}badge-warning{% endif %}" style="float: right;">
+                    {{ msg.status|upper }}
+                </span>
+            </div>
+            <div style="padding: 20px;">
+                <p><strong>Your Message:</strong></p>
+                <div style="background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    {{ msg.message }}
+                </div>
+                
+                {% if msg.reply %}
+                <p><strong>Admin Reply:</strong></p>
+                <div style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                    {{ msg.reply }}
+                </div>
+                {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No reply yet. Our team will respond shortly.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card" style="text-align: center; padding: 50px;">
+            <i class="fas fa-envelope-open-text" style="font-size: 4rem; color: #ccc; margin-bottom: 20px;"></i>
+            <h3>No Messages Found</h3>
+            <p>You haven't sent any messages yet. Use the contact form on our home page to get in touch.</p>
+            <a href="{{ url_for('index') }}#contact" class="btn btn-primary">Contact Us</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.alert-info {
+    background: #d1ecf1;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+    padding: 15px;
+    border-radius: 8px;
+}
+</style>
+{% endblock %}

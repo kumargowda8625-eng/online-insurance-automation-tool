@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SecureLife Insurance Management System{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<!-- Navigation Bar -->
+<nav class="navbar">
+    <div class="container">
+        <div class="logo-section">
+            <a href="{{ url_for('index') }}" class="logo-main">
+                <i class="fas fa-shield-alt"></i> Secure
+            </a>
+            <span class="logo-sub">Insurance</span>
+        </div>
+        <ul class="nav-links">
+            <!-- Home link - Hidden for admin users -->
+            {% if not session.get('logged_in') and not session.get('admin_id') %}
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+            {% endif %}
+                <!-- User logged in links -->
+            {% if session.get('role') == 'user' %}
+    <li><a href="{{ url_for('user_dashboard') }}">Dashboard</a></li>
+    <li><a href="{{ url_for('user_policies') }}">Policies</a></li>
+    <li><a href="{{ url_for('my_applications') }}">My Applications</a></li>
+    <li><a href="{{ url_for('ask_question') }}">Ask Questions</a></li>
+    <li><a href="{{ url_for('submit_feedback') }}">Feedback</a></li>
+            <li><a href="{{ url_for('user_messages') }}">My Messages</a></li>
+    <li class="user-info">
+        <a href="{{ url_for('user_profile') }}" style="display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none;">
+            <i class="fas fa-user-circle"></i>
+            <span>{{ session.get('user_name', 'User') }}</span>
+        </a>
+    </li>
+    <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            <!-- Admin logged in links -->
+            {% elif session.get('role') == 'admin' %}
+                <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('admin_users') }}">Users</a></li>
+                <li><a href="{{ url_for('admin_categories') }}">Categories</a></li>
+                <li><a href="{{ url_for('admin_policies') }}">Policies</a></li>
+                <li><a href="{{ url_for('admin_applications') }}">Applications</a></li>
+                 <li><a href="{{ url_for('admin_payments') }}">Payments</a></li>
+                <li><a href="{{ url_for('admin_claims') }}">claims</a></li>
+                <li><a href="{{ url_for('admin_questions') }}">Questions</a></li>
+                 <li><a href="{{ url_for('admin_feedback') }}">Feedback</a></li>  
+                <li><a href="{{ url_for('admin_messages') }}">Messages</a></li>
+                <li class="user-info">
+                    <i class="fas fa-user-shield"></i>
+                    <span>Admin: {{ session.get('admin_name', 'Admin') }}</span>
+                </li>
+                <li><a href="{{ url_for('logout') }}">Logout</a></li>
+            
+            <!-- Guest/Not logged in links -->
+            {% else %}
+                <li><a href="{{ url_for('index') }}#about">About</a></li>
+                <li><a href="{{ url_for('index') }}#policies">Policies</a></li>
+                <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+                <li><a href="{{ url_for('login') }}">User Login</a></li>
+                <li><a href="{{ url_for('admin_login') }}">Admin Login</a></li>
+                <li><a href="{{ url_for('register') }}">Register</a></li>
+            {% endif %}
+        </ul>
+        
+        <!-- Mobile menu button -->
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+    
+    <!-- Mobile menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <ul class="mobile-nav-links">
+            <!-- Mobile menu items will be populated by JavaScript -->
+        </ul>
+    </div>
+</nav>
+    <!-- Flash Messages -->
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} fade-in">
+                            <div class="alert-content">
+                                {% if category == 'success' %}
+                                    <i class="fas fa-check-circle"></i>
+                                {% elif category == 'danger' %}
+                                    <i class="fas fa-exclamation-circle"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                {% elif category == 'info' %}
+                                    <i class="fas fa-info-circle"></i>
+                                {% endif %}
+                                <span>{{ message }}</span>
+                            </div>
+                            <button class="alert-close" onclick="this.parentElement.remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Main Content Block -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-shield-alt"></i> SecureLife Insurance</h3>
+                    <p>Your trusted partner in securing your future and protecting what matters most. With over 25 years of experience, we provide comprehensive insurance solutions tailored to your needs.</p>
+                    <div class="social-links">
+                        <a href="#" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" target="_blank" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}#about">About Us</a></li>
+                        <li><a href="{{ url_for('index') }}#policies">Our Policies</a></li>
+                        <li><a href="{{ url_for('index') }}#contact">Contact Us</a></li>
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Our Policies</h3>
+                    <ul>
+                        <li><a href="{{ url_for('index') }}#policies">Life Insurance</a></li>
+                        <li><a href="{{ url_for('index') }}#policies">Health Insurance</a></li>
+                        <li><a href="{{ url_for('index') }}#policies">Motor Insurance</a></li>
+                        <li><a href="{{ url_for('index') }}#policies">Travel Insurance</a></li>
+                        <li><a href="{{ url_for('index') }}#policies">Home Insurance</a></li>
+                        <li><a href="#">Business Insurance</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <ul class="contact-info">
+                        <li>
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>123 Insurance Street, maruthi nagar, banglore</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone"></i>
+                            <span>+1 5551234567</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-envelope"></i>
+                            <span>support@securelife.com</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            <span>Mon - Fri: 9:00 AM - 6:00 PM</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-clock"></i>
+                            <span>Sat - Sun: Closed</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div class="footer-links">
+                    <a href="#">Terms & Conditions</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Cookie Policy</a>
+                    <a href="#">Disclaimer</a>
+                </div>
+                <p class="copyright">
+                    &copy; {{ now().year if now else '2024' }} SecureLife Insurance. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuItems = document.querySelector('.nav-links').innerHTML;
+            document.querySelector('.mobile-nav-links').innerHTML = menuItems;
+            mobileMenu.classList.toggle('show');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuBtn = document.querySelector('.mobile-menu-btn');
+            
+            if (!mobileMenu.contains(event.target) && !menuBtn.contains(event.target)) {
+                mobileMenu.classList.remove('show');
+            }
+        });
+
+        // Auto-hide flash messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                setTimeout(function() {
+                    if (alert) {
+                        alert.style.animation = 'slideOut 0.5s ease';
+                        setTimeout(function() {
+                            if (alert && alert.remove) {
+                                alert.remove();
+                            }
+                        }, 500);
+                    }
+                }, 5000);
+            });
+        });
+
+        // Add active class to current navigation link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentLocation = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentLocation) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Register - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 50px auto;">
+    <div class="card" style="padding: 40px;">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-user-plus" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Create an Account</h2>
+            <p>Join SecureLife Insurance today</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('register') }}" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> Username *</label>
+                <input type="text" class="form-control" id="username" name="username" required 
+                       placeholder="Choose a username">
+            </div>
+            
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email *</label>
+                <input type="email" class="form-control" id="email" name="email" required 
+                       placeholder="Enter your email">
+            </div>
+            
+            <div class="form-group">
+                <label for="password"><i class="fas fa-lock"></i> Password *</label>
+                <input type="password" class="form-control" id="password" name="password" required 
+                       placeholder="Create a strong password">
+            </div>
+            
+            <div class="form-group">
+                <label for="full_name"><i class="fas fa-id-card"></i> Full Name *</label>
+                <input type="text" class="form-control" id="full_name" name="full_name" required 
+                       placeholder="Enter your full name">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone"><i class="fas fa-phone"></i> Phone Number *</label>
+                <input type="text" class="form-control" id="phone" name="phone" required 
+                       placeholder="Enter your phone number">
+            </div>
+            
+            <div class="form-group">
+                <label for="address"><i class="fas fa-map-marker-alt"></i> Address *</label>
+                <textarea class="form-control" id="address" name="address" rows="3" required 
+                          placeholder="Enter your full address"></textarea>
+            </div>
+            
+           <div class="form-group">
+    <label for="dob"><i class="fas fa-calendar"></i> Date of Birth *</label>
+    <input type="date" class="form-control" id="dob" name="dob" required>
+    <small class="text-muted">You must be at least 16 years old to register.</small>
+</div>
+            
+            <div class="form-group">
+                <label for="occupation"><i class="fas fa-briefcase"></i> Occupation</label>
+                <input type="text" class="form-control" id="occupation" name="occupation" 
+                       placeholder="Enter your occupation">
+            </div>
+            
+            <div class="form-group">
+                <label for="income"><i class="fas fa-money-bill"></i> Annual Income</label>
+                <input type="number" class="form-control" id="income" name="income" step="0.01" 
+                       placeholder="Enter your annual income">
+            </div>
+            <!-- templates/register.html -->
+<!-- Add after the "Annual Income" field, before the checkbox -->
+
+<div class="form-group">
+    <label for="profile_pic"><i class="fas fa-camera"></i> Profile Picture (optional)</label>
+    <input type="file" class="form-control-file" id="profile_pic" name="profile_pic" accept="image/*">
+    <small class="text-muted">Supported formats: JPG, PNG, GIF (Max 2MB)</small>
+</div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" required> I agree to the <a href="#" style="color: var(--secondary-color);">Terms & Conditions</a>
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 20px;">
+                <i class="fas fa-user-plus"></i> Register
+            </button>
+            
+            <div style="text-align: center;">
+                <p>Already have an account? <a href="{{ url_for('login') }}" style="color: var(--secondary-color);">Login here</a></p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

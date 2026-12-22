@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">My Insurance Applications</h1>
+
+    <!-- Tab Navigation -->
+    <div style="display: flex; gap: 20px; margin-bottom: 30px; border-bottom: 2px solid #dee2e6; padding-bottom: 10px;">
+        <button id="policyTab" class="tab-btn active" onclick="switchTab('policies')">
+            <i class="fas fa-file-contract"></i> Policy Applications
+            <span class="tab-badge">{{ policy_count|default(0) }}</span>
+        </button>
+        <button id="claimTab" class="tab-btn" onclick="switchTab('claims')">
+            <i class="fas fa-file-invoice"></i> Claim Requests
+            <span class="tab-badge">{{ claim_count|default(0) }}</span>
+        </button>
+    </div>
+
+    <!-- POLICY APPLICATIONS SECTION -->
+    <div id="policiesSection" class="tab-content active">
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>POLICY NAME</th>
+                            <th>POLICY NUMBER</th>
+                            <th>CATEGORY</th>
+                            <th>APPLIED DATE</th>
+                            <th>COVERAGE</th>
+                            <th>PREMIUM</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if applications %}
+                            {% for app in applications %}
+                            <tr>
+                                <td>{{ app.policy_name or 'N/A' }}</td>
+                                <td>{{ app.policy_number or 'N/A' }}</td>
+                                <td>{{ app.category_name or 'N/A' }}</td>
+                                <td>{% if app.application_date %}{{ app.application_date.strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}</td>
+                                <td>{% if app.coverage_amount %}₹{{ "%.2f"|format(app.coverage_amount|float) }}{% else %}₹0.00{% endif %}</td>
+                                <td>{% if app.premium_amount %}₹{{ "%.2f"|format(app.premium_amount|float) }}{% else %}₹0.00{% endif %}</td>
+                                <td>
+                                    {% if app.status == 'approved' %}
+                                        <span class="badge badge-success">APPROVED</span>
+                                    {% elif app.status == 'pending' %}
+                                        <span class="badge badge-warning">PENDING</span>
+                                    {% elif app.status == 'rejected' %}
+                                        <span class="badge badge-danger">REJECTED</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">{{ app.status or 'UNKNOWN' }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <!-- PAY NOW BUTTON -->
+                                    {% if app.status in ['approved', 'pending'] %}
+                                        {% set today = now().date() %}
+                                        {% if app.last_payment_date is none or (app.next_payment_due is not none and app.next_payment_due <= today) %}
+                                            <a href="{{ url_for('make_payment', user_policy_id=app.id) }}" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-rupee-sign"></i> Pay Now
+                                            </a>
+                                        {% else %}
+                                            <span class="badge badge-success">Paid</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge badge-secondary">Not Applicable</span>
+                                    {% endif %}
+
+                                    <!-- Claim button for approved without existing claim -->
+                                    {% if app.status == 'approved' and not app.claim_id %}
+                                        <a href="{{ url_for('apply_claim', user_policy_id=app.id) }}" class="btn btn-warning btn-sm">
+                                            <i class="fas fa-file-invoice"></i> Claim
+                                        </a>
+                                    {% endif %}
+
+                                    <!-- Details button -->
+                                    <button class="btn btn-info btn-sm" onclick="viewPolicyDetails({{ app.id }})">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 40px;">
+                                    <i class="fas fa-file-contract" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                                    <h3>No Applications Found</h3>
+                                    <p>You haven't applied for any insurance policies yet.</p>
+                                    <a href="{{ url_for('user_policies') }}" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> Browse Policies
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CLAIM REQUESTS SECTION -->
+    <div id="claimsSection" class="tab-content" style="display: none;">
+        <div class="card">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>CLAIM NUMBER</th>
+                            <th>POLICY NAME</th>
+                            <th>CLAIM TYPE</th>
+                            <th>INCIDENT DATE</th>
+                            <th>CLAIM AMOUNT</th>
+                            <th>APPROVED AMOUNT</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if claims %}
+                            {% for claim in claims %}
+                            <tr>
+                                <td>{{ claim.claim_number or 'N/A' }}</td>
+                                <td>{{ claim.policy_name or 'N/A' }}</td>
+                                <td>{{ claim.claim_type|upper or 'N/A' }}</td>
+                                <td>{% if claim.incident_date %}{{ claim.incident_date.strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}</td>
+                                <td>₹{{ "%.2f"|format(claim.claim_amount|float) if claim.claim_amount else '0.00' }}</td>
+                                <td>₹{{ "%.2f"|format(claim.approved_amount|float) if claim.approved_amount else '0.00' }}</td>
+                                <td>
+                                    {% if claim.status == 'approved' %}
+                                        <span class="badge badge-success">APPROVED</span>
+                                    {% elif claim.status == 'pending' %}
+                                        <span class="badge badge-warning">PENDING</span>
+                                    {% elif claim.status == 'rejected' %}
+                                        <span class="badge badge-danger">REJECTED</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <button class="btn btn-info btn-sm" onclick="viewClaimDetails({{ claim.id }})">
+                                        <i class="fas fa-eye"></i> Details
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" style="text-align: center; padding: 40px;">
+                                    <i class="fas fa-file-invoice" style="font-size: 3rem; color: #ccc; margin-bottom: 20px;"></i>
+                                    <h3>No Claim Requests Found</h3>
+                                    <p>You haven't submitted any claim requests yet.</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Policy Application Details -->
+<div id="policyModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 700px;">
+        <span class="close" onclick="closeModal('policyModal')">&times;</span>
+        <div id="policyModalContent">
+            <div style="text-align: center;">
+                <div class="spinner"></div>
+                <p>Loading policy details...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Claim Details -->
+<div id="claimModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 700px;">
+        <span class="close" onclick="closeModal('claimModal')">&times;</span>
+        <div id="claimModalContent">
+            <div style="text-align: center;">
+                <div class="spinner"></div>
+                <p>Loading claim details...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        const policiesSection = document.getElementById('policiesSection');
+        const claimsSection = document.getElementById('claimsSection');
+        const policyTab = document.getElementById('policyTab');
+        const claimTab = document.getElementById('claimTab');
+
+        if (tab === 'policies') {
+            policiesSection.style.display = 'block';
+            claimsSection.style.display = 'none';
+            policyTab.classList.add('active');
+            claimTab.classList.remove('active');
+        } else {
+            policiesSection.style.display = 'none';
+            claimsSection.style.display = 'block';
+            policyTab.classList.remove('active');
+            claimTab.classList.add('active');
+        }
+    }
+
+    function viewPolicyDetails(applicationId) {
+        fetch(`/user/application/details/${applicationId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const app = data.application;
+                    const modalContent = `
+                        <h3>Policy Application Details</h3>
+                        <p><strong>Policy:</strong> ${app.policy_name}</p>
+                        <p><strong>Policy Number:</strong> ${app.policy_number}</p>
+                        <p><strong>Category:</strong> ${app.category_name}</p>
+                        <p><strong>Application Date:</strong> ${app.application_date}</p>
+                        <p><strong>Status:</strong> ${app.status}</p>
+                        <p><strong>Coverage Amount:</strong> ₹${app.coverage_amount}</p>
+                        <p><strong>Premium Amount:</strong> ₹${app.premium_amount}</p>
+                        <p><strong>Nominee:</strong> ${app.nominee_name || 'N/A'} (${app.nominee_relation || 'N/A'})</p>
+                        <p><strong>Payment Method:</strong> ${app.payment_method}</p>
+                        <p><strong>Policy Start:</strong> ${app.policy_start_date}</p>
+                        <p><strong>Policy End:</strong> ${app.policy_end_date}</p>
+                        ${app.approved_date ? `<p><strong>Approved Date:</strong> ${app.approved_date}</p>` : ''}
+                        ${app.comments ? `<p><strong>Comments:</strong> ${app.comments}</p>` : ''}
+                    `;
+                    document.getElementById('policyModalContent').innerHTML = modalContent;
+                    document.getElementById('policyModal').style.display = 'block';
+                } else {
+                    alert('Error loading policy details: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to load policy details');
+            });
+    }
+
+    function viewClaimDetails(claimId) {
+        fetch(`/user/claim/details/${claimId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const claim = data.claim;
+                    const modalContent = `
+                        <h3>Claim Details</h3>
+                        <p><strong>Claim Number:</strong> ${claim.claim_number}</p>
+                        <p><strong>Policy:</strong> ${claim.policy_name}</p>
+                        <p><strong>Claim Type:</strong> ${claim.claim_type}</p>
+                        <p><strong>Incident Date:</strong> ${claim.incident_date}</p>
+                        <p><strong>Incident Description:</strong> ${claim.incident_description || 'N/A'}</p>
+                        <p><strong>Claim Amount:</strong> ₹${claim.claim_amount}</p>
+                        <p><strong>Status:</strong> ${claim.status}</p>
+                        ${claim.approved_amount ? `<p><strong>Approved Amount:</strong> ₹${claim.approved_amount}</p>` : ''}
+                        ${claim.approved_date ? `<p><strong>Approved Date:</strong> ${claim.approved_date}</p>` : ''}
+                        ${claim.comments ? `<p><strong>Comments:</strong> ${claim.comments}</p>` : ''}
+                        <p><strong>Bank Details:</strong> ${claim.account_holder}, ${claim.bank_name}, ${claim.account_number}, IFSC: ${claim.ifsc_code}</p>
+                    `;
+                    document.getElementById('claimModalContent').innerHTML = modalContent;
+                    document.getElementById('claimModal').style.display = 'block';
+                } else {
+                    alert('Error loading claim details: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Failed to load claim details');
+            });
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Close modal when clicking outside content
+    window.onclick = function(event) {
+        const policyModal = document.getElementById('policyModal');
+        const claimModal = document.getElementById('claimModal');
+        if (event.target === policyModal) closeModal('policyModal');
+        if (event.target === claimModal) closeModal('claimModal');
+    }
+</script>
+
+<style>
+    .tab-btn {
+        background: none;
+        border: none;
+        font-size: 1.1rem;
+        padding: 10px 20px;
+        cursor: pointer;
+        color: #6c757d;
+        transition: all 0.3s;
+        position: relative;
+    }
+    .tab-btn.active {
+        color: #007bff;
+        font-weight: bold;
+    }
+    .tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #007bff;
+    }
+    .tab-badge {
+        background: #007bff;
+        color: white;
+        border-radius: 20px;
+        padding: 2px 8px;
+        font-size: 0.8rem;
+        margin-left: 5px;
+    }
+    .modal {
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 20px;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 700px;
+        position: relative;
+    }
+    .close {
+        position: absolute;
+        right: 20px;
+        top: 10px;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #007bff;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}

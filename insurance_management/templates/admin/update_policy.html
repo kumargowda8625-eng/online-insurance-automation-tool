@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Update Policy - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-edit" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Update Insurance Policy</h2>
+            <p>Edit policy details</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('update_policy', policy_id=policy.id) }}">
+            <div class="form-group">
+                <label for="category_id"><i class="fas fa-folder"></i> Category *</label>
+                <select class="form-control" id="category_id" name="category_id" required>
+                    <option value="">Select a category</option>
+                    {% if categories %}
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if category.id == policy.category_id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="policy_name"><i class="fas fa-tag"></i> Policy Name *</label>
+                <input type="text" class="form-control" id="policy_name" name="policy_name" required 
+                       value="{{ policy.policy_name }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea class="form-control" id="description" name="description" rows="4">{{ policy.description or '' }}</textarea>
+            </div>
+            
+            <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="coverage_amount"><i class="fas fa-dollar-sign"></i> Coverage Amount ($) *</label>
+                    <input type="number" class="form-control" id="coverage_amount" name="coverage_amount" step="0.01" required 
+                           value="{{ policy.coverage_amount }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="premium_amount"><i class="fas fa-dollar-sign"></i> Premium Amount ($/month) *</label>
+                    <input type="number" class="form-control" id="premium_amount" name="premium_amount" step="0.01" required 
+                           value="{{ policy.premium_amount }}">
+                </div>
+            </div>
+            
+            <div class="row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="policy_term"><i class="fas fa-clock"></i> Policy Term (years) *</label>
+                    <input type="number" class="form-control" id="policy_term" name="policy_term" required 
+                           value="{{ policy.policy_term }}" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="min_age"><i class="fas fa-child"></i> Minimum Age *</label>
+                    <input type="number" class="form-control" id="min_age" name="min_age" required 
+                           value="{{ policy.min_age }}" min="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_age"><i class="fas fa-user"></i> Maximum Age *</label>
+                    <input type="number" class="form-control" id="max_age" name="max_age" required 
+                           value="{{ policy.max_age }}" min="1">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="features"><i class="fas fa-list"></i> Features</label>
+                <textarea class="form-control" id="features" name="features" rows="5">{{ policy.features or '' }}</textarea>
+                <small class="text-muted">Enter each feature on a new line</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="status"><i class="fas fa-toggle-on"></i> Status</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="active" {% if policy.status == 'active' %}selected{% endif %}>Active</option>
+                    <option value="inactive" {% if policy.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-save"></i> Update Policy
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ url_for('admin_policies') }}" style="color: var(--secondary-color);">
+                    <i class="fas fa-arrow-left"></i> Back to Policies
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

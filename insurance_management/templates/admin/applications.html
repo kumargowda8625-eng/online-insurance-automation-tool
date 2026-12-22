@@ -1,0 +1,629 @@
+<!-- templates/admin/applications.html -->
+{% extends "base.html" %}
+
+{% block title %}Manage Applications - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">Policy Applications</h1>
+    
+    <!-- Search and Filter Bar -->
+    <div class="filter-bar" style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 2; min-width: 250px;">
+            <input type="text" id="searchApplications" class="form-control" placeholder="Search by user, email, or policy...">
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+            <select id="statusFilter" class="form-control">
+                <option value="all">All Status</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+            </select>
+        </div>
+        <div>
+            <button onclick="clearFilters()" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Policy</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="applicationsTableBody">
+                    {% for app in applications %}
+                    <tr class="application-row" 
+                        data-status="{{ app.status }}"
+                        data-user="{{ app.full_name|lower }}"
+                        data-email="{{ app.email|lower }}"
+                        data-policy="{{ app.policy_name|lower }}">
+                        <td>{{ app.id }}</td>
+                        <td>{{ app.full_name }}</td>
+                        <td>{{ app.email }}</td>
+                        <td>{{ app.policy_name }}</td>
+                        <td>{{ app.application_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if app.status == 'approved' %}
+                                <span class="badge badge-success">APPROVED</span>
+                            {% elif app.status == 'pending' %}
+                                <span class="badge badge-warning">PENDING</span>
+                            {% elif app.status == 'rejected' %}
+                                <span class="badge badge-danger">REJECTED</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <!-- View Button -->
+                            <button class="btn btn-info btn-sm" onclick="viewApplicationDetails({{ app.id }})">
+                                <i class="fas fa-eye"></i> View
+                            </button>
+                            
+                            {% if app.status == 'pending' %}
+                            <!-- Approve Button with Modal -->
+                            <button class="btn btn-success btn-sm" onclick="showApproveModal({{ app.id }})">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            
+                            <!-- Reject Button with Modal -->
+                            <button class="btn btn-danger btn-sm" onclick="showRejectModal({{ app.id }})">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- View Application Details Modal -->
+<div id="viewModal" class="modal" style="display: none;">
+    <div class="modal-content" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3>Application Details</h3>
+            <span class="close" onclick="closeModal('viewModal')">&times;</span>
+        </div>
+        <div class="modal-body" id="viewModalBody">
+            <!-- Content will be loaded dynamically -->
+            <div style="text-align: center;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
+                <p>Loading...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Application Modal -->
+<div id="approveModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-check-circle" style="color: #28a745;"></i> Approve Application</h3>
+            <span class="close" onclick="closeModal('approveModal')">&times;</span>
+        </div>
+        <form method="POST" action="" id="approveForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="approve_remarks">Remarks / Comments:</label>
+                    <textarea class="form-control" id="approve_remarks" name="comments" rows="4" 
+                              placeholder="Enter approval remarks or special instructions..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="claim_amount">Claim Amount (₹):</label>
+                    <input type="number" class="form-control" id="claim_amount" name="claim_amount" 
+                           step="0.01" min="0" placeholder="Enter claim amount if applicable">
+                </div>
+                <div class="form-group">
+                    <label for="approval_date">Approval Date:</label>
+                    <input type="date" class="form-control" id="approval_date" name="approved_date" 
+                           value="{{ now().strftime('%Y-%m-%d') }}">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('approveModal')">Cancel</button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Confirm Approval
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Reject Application Modal -->
+<div id="rejectModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-times-circle" style="color: #dc3545;"></i> Reject Application</h3>
+            <span class="close" onclick="closeModal('rejectModal')">&times;</span>
+        </div>
+        <form method="POST" action="" id="rejectForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="reject_remarks">Reason for Rejection: <span style="color: red;">*</span></label>
+                    <textarea class="form-control" id="reject_remarks" name="comments" rows="4" 
+                              placeholder="Please provide the reason for rejection..." required></textarea>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Note:</strong> The user will be notified with this rejection reason.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('rejectModal')">Cancel</button>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Confirm Rejection
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0}
+    to {opacity: 1}
+}
+
+.modal-content {
+    background: white;
+    margin: 50px auto;
+    padding: 0;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s;
+}
+
+@keyframes slideIn {
+    from {transform: translateY(-50px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 2px solid #ecf0f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.close {
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #95a5a6;
+}
+
+.close:hover {
+    color: #34495e;
+}
+
+.modal-body {
+    padding: 20px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.modal-footer {
+    padding: 20px;
+    border-top: 2px solid #ecf0f1;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #ecf0f1;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+.alert {
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* Badge Styles */
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.badge-warning {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeeba;
+}
+
+.badge-danger {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Filter Bar */
+.filter-bar {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        margin: 20px auto;
+    }
+    
+    .modal-footer {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+// View Application Details
+function viewApplicationDetails(applicationId) {
+    fetch(`/admin/application/details/${applicationId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let app = data.application;
+                
+                // Determine badge color class
+                let badgeClass = 'badge-warning';
+                if (app.status === 'approved') badgeClass = 'badge-success';
+                if (app.status === 'rejected') badgeClass = 'badge-danger';
+                
+                // Build claim section if exists
+                let claimSection = '';
+                if (app.claim_id) {
+                    let claimStatusClass = 'badge-warning';
+                    if (app.claim_status === 'approved') claimStatusClass = 'badge-success';
+                    if (app.claim_status === 'rejected') claimStatusClass = 'badge-danger';
+                    
+                    // Bank transfer information for approved claims
+                    let bankTransferInfo = '';
+                    if (app.claim_status === 'approved') {
+                        bankTransferInfo = `
+                            <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 5px; border-left: 4px solid #28a745;">
+                                <h5 style="color: #155724; margin-bottom: 15px;">
+                                    <i class="fas fa-exchange-alt"></i> Claim Settlement Status
+                                </h5>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <div>
+                                        <p><strong>Amount Transferred:</strong> ₹${app.approved_amount || app.claim_amount_requested}</p>
+                                        <p><strong>Transfer Date:</strong> ${app.claim_approved_date || 'Processing'}</p>
+                                        <p><strong>Transaction Status:</strong> <span style="color: #28a745; font-weight: bold;">COMPLETED</span></p>
+                                    </div>
+                                    <div>
+                                        <p><strong>Beneficiary:</strong> ${app.account_holder || 'N/A'}</p>
+                                        <p><strong>Bank:</strong> ${app.bank_name || 'N/A'}</p>
+                                        <p><strong>Account No:</strong> ${app.account_number ? 'XXXX' + app.account_number.slice(-4) : 'N/A'}</p>
+                                        <p><strong>IFSC:</strong> ${app.ifsc_code || 'N/A'}</p>
+                                    </div>
+                                </div>
+                                <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px;">
+                                    <i class="fas fa-info-circle" style="color: #856404;"></i>
+                                    <small style="color: #856404;"> The amount has been transferred to the registered bank account. Please contact your bank for any further clarification or if the amount is not credited within 5-7 business days.</small>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    claimSection = `
+                        <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 5px; border-left: 4px solid #2196f3;">
+                            <h5 style="color: #1976d2; margin-bottom: 15px;">
+                                <i class="fas fa-file-invoice"></i> Claim Information
+                            </h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>Claim Number:</strong> ${app.claim_number || 'N/A'}</p>
+                                    <p><strong>Claim Type:</strong> ${app.claim_type ? app.claim_type.replace('_', ' ').toUpperCase() : 'N/A'}</p>
+                                    <p><strong>Claim Amount:</strong> ₹${app.claim_amount_requested || '0.00'}</p>
+                                    <p><strong>Incident Date:</strong> ${app.incident_date || 'N/A'}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Claim Status:</strong> 
+                                        <span class="badge ${claimStatusClass}">${(app.claim_status || 'pending').toUpperCase()}</span>
+                                    </p>
+                                    ${app.approved_amount ? `<p><strong>Approved Amount:</strong> ₹${app.approved_amount}</p>` : ''}
+                                    ${app.claim_approved_date ? `<p><strong>Claim Approved:</strong> ${app.claim_approved_date}</p>` : ''}
+                                </div>
+                            </div>
+                            <p><strong>Incident Description:</strong> ${app.incident_description || 'N/A'}</p>
+                            
+                            <!-- Bank Details -->
+                            <div style="margin-top: 15px; padding: 10px; background: white; border-radius: 5px;">
+                                <h6 style="color: #1976d2; margin-bottom: 10px;">Settlement Bank Details</h6>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                                    <p><strong>Account Holder:</strong> ${app.account_holder || 'N/A'}</p>
+                                    <p><strong>Bank Name:</strong> ${app.bank_name || 'N/A'}</p>
+                                    <p><strong>Account Number:</strong> ${app.account_number ? 'XXXX' + app.account_number.slice(-4) : 'N/A'}</p>
+                                    <p><strong>IFSC Code:</strong> ${app.ifsc_code || 'N/A'}</p>
+                                </div>
+                            </div>
+                            
+                            ${app.claim_comments ? `<p><strong>Claim Remarks:</strong> ${app.claim_comments}</p>` : ''}
+                            
+                            <!-- Bank Transfer Information for Approved Claims -->
+                            ${bankTransferInfo}
+                        </div>
+                    `;
+                }
+                
+                let html = `
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h4 style="color: #2c3e50;">Application #${app.id}</h4>
+                            <span class="badge ${badgeClass}">${app.status.toUpperCase()}</span>
+                        </div>
+                        
+                        <!-- User Information -->
+                        <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 5px;">
+                            <h5 style="color: #2c3e50; margin-bottom: 15px;">
+                                <i class="fas fa-user"></i> User Information
+                            </h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>Full Name:</strong> ${app.full_name}</p>
+                                    <p><strong>Email:</strong> ${app.email}</p>
+                                    <p><strong>Phone:</strong> ${app.phone || 'N/A'}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Date of Birth:</strong> ${app.date_of_birth || 'N/A'}</p>
+                                    <p><strong>Occupation:</strong> ${app.occupation || 'N/A'}</p>
+                                    <p><strong>Address:</strong> ${app.address || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Policy Information -->
+                        <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 5px;">
+                            <h5 style="color: #2c3e50; margin-bottom: 15px;">
+                                <i class="fas fa-file-contract"></i> Policy Information
+                            </h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>Policy:</strong> ${app.policy_name}</p>
+                                    <p><strong>Policy Number:</strong> ${app.policy_number}</p>
+                                    <p><strong>Category:</strong> ${app.category_name}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Premium:</strong> ₹${app.premium_amount}</p>
+                                    <p><strong>Coverage:</strong> ₹${app.coverage_amount}</p>
+                                    <p><strong>Term:</strong> ${app.policy_term} years</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Nominee Information -->
+                        <div style="margin-bottom: 20px; padding: 15px; background: white; border-radius: 5px;">
+                            <h5 style="color: #2c3e50; margin-bottom: 15px;">
+                                <i class="fas fa-users"></i> Nominee Information
+                            </h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>Nominee:</strong> ${app.nominee_name || 'N/A'}</p>
+                                    <p><strong>Relation:</strong> ${app.nominee_relation || 'N/A'}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Payment Method:</strong> ${app.payment_method || 'N/A'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Claim Information -->
+                        ${claimSection}
+                        
+                        <!-- Application Timeline -->
+                        <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 5px;">
+                            <h5 style="color: #2c3e50; margin-bottom: 15px;">
+                                <i class="fas fa-history"></i> Application Timeline
+                            </h5>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>Applied Date:</strong> ${app.applied_date}</p>
+                                    <p><strong>Policy Start:</strong> ${app.policy_start_date || 'N/A'}</p>
+                                </div>
+                                <div>
+                                    <p><strong>Policy End:</strong> ${app.policy_end_date || 'N/A'}</p>
+                                    ${app.approved_date ? `<p><strong>Approved Date:</strong> ${app.approved_date}</p>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Remarks -->
+                        ${app.comments ? `
+                            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px; border-left: 4px solid #ffc107;">
+                                <strong>Admin Remarks:</strong>
+                                <p style="margin-top: 10px;">${app.comments}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                document.getElementById('viewModalBody').innerHTML = html;
+                document.getElementById('viewModal').style.display = 'block';
+            } else {
+                alert('Error loading application details: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading application details. Please check console for details.');
+        });
+}
+
+// Show Approve Modal
+function showApproveModal(applicationId) {
+    document.getElementById('approveForm').action = `/admin/application/approve/${applicationId}`;
+    document.getElementById('approveModal').style.display = 'block';
+}
+
+// Show Reject Modal
+function showRejectModal(applicationId) {
+    document.getElementById('rejectForm').action = `/admin/application/reject/${applicationId}`;
+    document.getElementById('rejectModal').style.display = 'block';
+}
+
+// Close Modal
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    
+    // Reset forms
+    if (modalId === 'approveModal') {
+        document.getElementById('approveForm').reset();
+    } else if (modalId === 'rejectModal') {
+        document.getElementById('rejectForm').reset();
+    }
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+
+// Search and Filter Functions
+function filterApplications() {
+    let searchText = document.getElementById('searchApplications').value.toLowerCase();
+    let statusFilter = document.getElementById('statusFilter').value;
+    
+    let rows = document.getElementsByClassName('application-row');
+    
+    for (let row of rows) {
+        let user = row.dataset.user || '';
+        let email = row.dataset.email || '';
+        let policy = row.dataset.policy || '';
+        let status = row.dataset.status;
+        
+        let matchesSearch = user.includes(searchText) || email.includes(searchText) || policy.includes(searchText);
+        let matchesStatus = statusFilter === 'all' || status === statusFilter;
+        
+        if (matchesSearch && matchesStatus) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    }
+}
+
+function clearFilters() {
+    document.getElementById('searchApplications').value = '';
+    document.getElementById('statusFilter').value = 'all';
+    filterApplications();
+}
+
+// Event Listeners
+document.getElementById('searchApplications').addEventListener('keyup', filterApplications);
+document.getElementById('statusFilter').addEventListener('change', filterApplications);
+</script>
+{% endblock %}

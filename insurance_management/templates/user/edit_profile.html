@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 50px auto;">
+    <div class="card" style="padding: 30px;">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-user-edit" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Edit Profile</h2>
+            <p>Update your personal information</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('edit_profile') }}" enctype="multipart/form-data">
+            <!-- Username (readonly) -->
+            <div class="form-group">
+                <label for="username"><i class="fas fa-user"></i> Username</label>
+                <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly disabled>
+                <small class="text-muted">Username cannot be changed</small>
+            </div>
+            
+            <!-- Full Name (readonly) -->
+            <div class="form-group">
+                <label for="full_name"><i class="fas fa-id-card"></i> Full Name</label>
+                <input type="text" class="form-control" id="full_name" value="{{ user.full_name }}" readonly disabled>
+                <small class="text-muted">Full name cannot be changed</small>
+            </div>
+            
+            <!-- Email (readonly) -->
+            <div class="form-group">
+                <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                <input type="email" class="form-control" id="email" value="{{ user.email }}" readonly disabled>
+                <small class="text-muted">Email cannot be changed</small>
+            </div>
+            
+            <!-- Phone -->
+            <div class="form-group">
+                <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                <input type="text" class="form-control" id="phone" name="phone" value="{{ user.phone or '' }}" placeholder="Enter your phone number">
+            </div>
+            
+            <!-- Address -->
+            <div class="form-group">
+                <label for="address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                <textarea class="form-control" id="address" name="address" rows="3">{{ user.address or '' }}</textarea>
+            </div>
+            
+            <!-- Occupation -->
+            <div class="form-group">
+                <label for="occupation"><i class="fas fa-briefcase"></i> Occupation</label>
+                <input type="text" class="form-control" id="occupation" name="occupation" value="{{ user.occupation or '' }}" placeholder="Enter your occupation">
+            </div>
+            
+            <!-- Date of Birth (readonly) -->
+            <div class="form-group">
+                <label for="dob"><i class="fas fa-calendar"></i> Date of Birth</label>
+                <input type="text" class="form-control" id="dob" value="{{ user.date_of_birth or 'N/A' }}" readonly disabled>
+                <small class="text-muted">Date of birth cannot be changed</small>
+            </div>
+            
+            <!-- Annual Income (readonly) -->
+            <div class="form-group">
+                <label for="income"><i class="fas fa-money-bill-wave"></i> Annual Income</label>
+                <input type="text" class="form-control" id="income" value="{% if user.annual_income %}₹{{ "{:,.2f}".format(user.annual_income|float) }}{% else %}Not provided{% endif %}" readonly disabled>
+                <small class="text-muted">Annual income cannot be changed</small>
+            </div>
+            
+            <!-- Profile Picture -->
+            <div class="form-group">
+                <label><i class="fas fa-camera"></i> Profile Picture</label>
+                {% if user.profile_pic %}
+                <div style="margin-bottom: 10px;">
+                    <img src="{{ url_for('static', filename='uploads/users/' + user.profile_pic) }}" 
+                         alt="Current Profile Picture" 
+                         style="width: 100px; height: 100px; object-fit: cover; border-radius: 50%; border: 2px solid #3498db;">
+                </div>
+                {% endif %}
+                <input type="file" class="form-control-file" id="profile_pic" name="profile_pic" accept="image/*">
+                <small class="text-muted">Supported formats: JPG, PNG, GIF (Max 2MB). Leave blank to keep current picture.</small>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">
+                    <i class="fas fa-save"></i> Update Profile
+                </button>
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ url_for('user_profile') }}" style="color: var(--secondary-color);">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        font-weight: 500;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ecf0f1;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #3498db;
+    }
+    
+    input[readonly], input:disabled {
+        background-color: #ecf0f1;
+        cursor: not-allowed;
+    }
+    
+    .btn-primary {
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+    
+    .text-muted {
+        color: #7f8c8d;
+        font-size: 0.85rem;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .card-header h2 {
+        margin: 10px 0 0;
+        color: #2c3e50;
+    }
+    
+    .card-header i {
+        color: #3498db;
+    }
+</style>
+{% endblock %}

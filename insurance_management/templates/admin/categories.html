@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Categories - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Policy Categories</h1>
+        <a href="{{ url_for('add_category') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Category
+        </a>
+    </div>
+    
+    <!-- Search Bar - Added -->
+    <div style="margin-bottom: 20px;">
+        <input type="text" id="searchCategories" class="form-control" placeholder="Search categories..." style="max-width: 400px;">
+    </div>
+    
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Icon</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="categoriesTableBody">
+                    {% for category in categories %}
+                    <tr class="category-item" data-name="{{ category.name|lower }}" data-description="{{ category.description|lower }}">
+                        <td>{{ category.id }}</td>
+                        <td><i class="fas {{ category.icon }}"></i></td>
+                        <td>{{ category.name }}</td>
+                        <td>{{ category.description[:50] }}...</td>
+                        <td>{{ category.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <!-- View Button - Added -->
+                            <a href="{{ url_for('view_category', category_id=category.id) }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('update_category', category_id=category.id) }}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{{ url_for('delete_category', category_id=category.id) }}" class="btn btn-danger btn-sm"
+                               onclick="return confirm('Are you sure? This will delete all policies in this category.')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Search functionality - Added -->
+<script>
+document.getElementById('searchCategories').addEventListener('keyup', function() {
+    let searchText = this.value.toLowerCase();
+    let categories = document.getElementsByClassName('category-item');
+    
+    Array.from(categories).forEach(function(category) {
+        let name = category.dataset.name;
+        let description = category.dataset.description;
+        
+        if (name.includes(searchText) || description.includes(searchText)) {
+            category.style.display = '';
+        } else {
+            category.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

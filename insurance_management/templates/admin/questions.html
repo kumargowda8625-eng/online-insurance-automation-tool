@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}User Questions - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">User Questions</h1>
+    
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Question</th>
+                        <th>Asked Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for question in questions %}
+                    <tr>
+                        <td>{{ question.id }}</td>
+                        <td>{{ question.full_name }}</td>
+                        <td>{{ question.email }}</td>
+                        <td>{{ question.question[:50] }}...</td>
+                        <td>{{ question.asked_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if question.status == 'answered' %}
+                                <span class="badge badge-success">Answered</span>
+                            {% else %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-primary btn-sm" onclick="answerQuestion({{ question.id }}, '{{ question.question }}')">
+                                <i class="fas fa-reply"></i> Answer
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Answer Modal -->
+<div id="answerModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h3>Answer Question</h3>
+        <div id="questionDisplay" style="background: var(--light-bg); padding: 15px; border-radius: 5px; margin: 20px 0;"></div>
+        <form id="answerForm" method="POST">
+            <div class="form-group">
+                <label for="answer">Your Answer</label>
+                <textarea class="form-control" id="answer" name="answer" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Answer</button>
+        </form>
+    </div>
+</div>
+
+<script>
+let currentQuestionId = null;
+
+function answerQuestion(questionId, question) {
+    currentQuestionId = questionId;
+    document.getElementById('questionDisplay').innerHTML = `<strong>Question:</strong> ${question}`;
+    document.getElementById('answerForm').action = `/admin/question/answer/${questionId}`;
+    document.getElementById('answerModal').style.display = 'block';
+}
+
+// Close modal
+document.querySelector('.close').onclick = function() {
+    document.getElementById('answerModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+    let modal = document.getElementById('answerModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

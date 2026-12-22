@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}SecureLife Insurance - Protect What Matters Most{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>Secure Your Future Today</h1>
+        <p>Comprehensive insurance solutions for you and your loved ones</p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+        <a href="#policies" class="btn" style="background: transparent; border: 2px solid white; color: white;">View Policies</a>
+    </div>
+</section>
+
+<section id="about" class="container" style="padding: 80px 0;">
+    <h2 style="text-align: center; margin-bottom: 50px;">About Us</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;">
+        <div>
+            <h3 style="color: var(--primary-color); margin-bottom: 20px;">Who We Are</h3>
+            <p style="margin-bottom: 20px;">SecureLife Insurance has been protecting families and businesses for over 25 years. We understand that life is unpredictable, and that's why we're here to provide you with the security and peace of mind you deserve.</p>
+            <p>Our mission is to make insurance simple, accessible, and affordable for everyone. With a wide range of policies and personalized service, we're committed to helping you protect what matters most.</p>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="card" style="text-align: center;">
+                <i class="fas fa-users" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
+                               <p>Happy Customers</p>
+            </div>
+            <div class="card" style="text-align: center;">
+                <i class="fas fa-trophy" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
+
+                <p>Years Experience</p>
+            </div>
+            <div class="card" style="text-align: center;">
+                <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
+
+                <p>Insurance Plans</p>
+            </div>
+            <div class="card" style="text-align: center;">
+                <i class="fas fa-clock" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 15px;"></i>
+                <h4>24/7</h4>
+                <p>Customer Support</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dynamic Policies Section -->
+<section id="policies" style="background: var(--light-bg); padding: 80px 0;">
+    <div class="container">
+        <h2 style="text-align: center; margin-bottom: 50px;">Our Insurance Policies</h2>
+        <div class="policy-grid">
+            {% if policies %}
+                {% for policy in policies %}
+                <div class="policy-card">
+                    <div class="policy-header">
+                        <i class="fas {% if policy.icon %}{{ policy.icon }}{% else %}fa-shield-alt{% endif %}"></i>
+                        <h3>{{ policy.policy_name }}</h3>
+                        <p>{{ policy.category_name }}</p>
+                    </div>
+                    <div class="policy-body">
+                        <p>{{ policy.description[:100] if policy.description else 'No description available' }}...</p>
+                        <div class="policy-price">
+                            ₹{{ "%.2f"|format(policy.premium_amount|float) if policy.premium_amount else '0.00' }}/month
+                        </div>
+                        <ul class="policy-features">
+                            <li><i class="fas fa-check"></i> Coverage: ₹{{ "%.2f"|format(policy.coverage_amount|float) if policy.coverage_amount else '0.00' }}</li>
+                            <li><i class="fas fa-check"></i> Term: {{ policy.policy_term if policy.policy_term else 'N/A' }} years</li>
+                            <li><i class="fas fa-check"></i> Age: {{ policy.min_age if policy.min_age else '18' }} - {{ policy.max_age if policy.max_age else '65' }} years</li>
+                        </ul>
+                        <div style="margin-top: 20px;">
+                            <a href="{{ url_for('register') }}" class="btn btn-primary" style="width: 100%;">
+                                Buy Policy
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                    <i class="fas fa-info-circle" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+                    <h3>No Policies Available</h3>
+                    <p>There are no insurance policies available at the moment. Please check back later.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="container" style="padding: 80px 0;">
+    <h2 style="text-align: center; margin-bottom: 50px;">Contact Us</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
+        <div>
+            <h3 style="color: var(--primary-color); margin-bottom: 20px;">Get In Touch</h3>
+            <form method="POST" action="{{ url_for('contact') }}" style="background: var(--white); padding: 30px; border-radius: 10px; box-shadow: var(--shadow);">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Send Message</button>
+            </form>
+        </div>
+        <div>
+            <h3 style="color: var(--primary-color); margin-bottom: 20px;">Contact Information</h3>
+            <div style="background: var(--white); padding: 30px; border-radius: 10px; box-shadow: var(--shadow);">
+                <p style="margin-bottom: 20px;"><i class="fas fa-map-marker-alt" style="color: var(--secondary-color); margin-right: 10px;"></i> 123 Insurance Street, maruthi nagar, banglore</p>
+                <p style="margin-bottom: 20px;"><i class="fas fa-phone" style="color: var(--secondary-color); margin-right: 10px;"></i> +1 5551234567</p>
+                <p style="margin-bottom: 20px;"><i class="fas fa-envelope" style="color: var(--secondary-color); margin-right: 10px;"></i> support@securelife.com</p>
+                <p><i class="fas fa-clock" style="color: var(--secondary-color); margin-right: 10px;"></i> Monday - Friday: 9:00 AM - 6:00 PM</p>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="color: var(--primary-color); margin-bottom: 20px;">Frequently Asked Questions</h3>
+                <div class="card">
+                    <h4>How do I buy a policy?</h4>
+                    <p>Simply register on our website, browse through our policies, and click on "Buy Policy" for your chosen plan.</p>
+                </div>
+                <div class="card">
+                    <h4>How do I claim insurance?</h4>
+                    <p>Login to your account, go to your policy details, and click on "Apply for Claim". Fill in the required details and submit.</p>
+                </div>
+                <div class="card">
+                    <h4>Is my information secure?</h4>
+                    <p>Yes, we use industry-standard encryption and security measures to protect your personal information.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* Policy grid and card styles (matching user/policies.html) */
+.policy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+    margin-top: 30px;
+}
+
+.policy-card {
+    background: var(--white);
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px var(--shadow);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.policy-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.policy-header {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: var(--white);
+    padding: 25px;
+    text-align: center;
+}
+
+.policy-header i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.policy-header h3 {
+    color: var(--white);
+    margin: 10px 0 5px;
+    font-size: 1.5rem;
+}
+
+.policy-header p {
+    opacity: 0.9;
+    font-size: 0.9rem;
+}
+
+.policy-body {
+    padding: 25px;
+}
+
+.policy-price {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+    margin: 15px 0;
+    text-align: center;
+}
+
+.policy-features {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+
+.policy-features li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--light-bg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.policy-features li i {
+    color: var(--success-color);
+}
+
+.btn-primary {
+    background: var(--secondary-color);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    text-align: center;
+    display: inline-block;
+}
+
+.btn-primary:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+}
+
+@media (max-width: 768px) {
+    .policy-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

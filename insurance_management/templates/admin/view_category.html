@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}View Category - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <i class="fas {{ category.icon }}" style="font-size: 4rem; margin-bottom: 20px;"></i>
+            <h2>{{ category.name }}</h2>
+            <p>Category Details</p>
+        </div>
+        
+        <div style="padding: 30px;">
+            <!-- Category Information -->
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+                <h4 style="color: #2c3e50; margin-bottom: 20px;">Category Information</h4>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                    <div>
+                        <strong>ID:</strong>
+                        <p>#{{ category.id }}</p>
+                    </div>
+                    <div>
+                        <strong>Name:</strong>
+                        <p>{{ category.name }}</p>
+                    </div>
+                    <div>
+                        <strong>Icon:</strong>
+                        <p><i class="fas {{ category.icon }}"></i> {{ category.icon }}</p>
+                    </div>
+                    <div>
+                        <strong>Created:</strong>
+                        <p>{{ category.created_at.strftime('%Y-%m-%d') if category.created_at else 'N/A' }}</p>
+                    </div>
+                    <div style="grid-column: span 2;">
+                        <strong>Description:</strong>
+                        <p>{{ category.description or 'No description available' }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-file-contract" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h3 style="margin: 0; font-size: 2rem;">{{ stats.total_policies }}</h3>
+                    <p>Total Policies</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-tag" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h3 style="margin: 0; font-size: 2rem;">${{ "%.2f"|format(stats.avg_premium) }}</h3>
+                    <p>Avg Premium</p>
+                </div>
+                <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-shield-alt" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                    <h3 style="margin: 0; font-size: 2rem;">${{ "%.2f"|format(stats.avg_coverage) }}</h3>
+                    <p>Avg Coverage</p>
+                </div>
+            </div>
+            
+            <!-- Policies in this Category -->
+            <h4 style="color: #2c3e50; margin-bottom: 20px;">Policies in this Category</h4>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Policy Name</th>
+                            <th>Coverage</th>
+                            <th>Premium</th>
+                            <th>Term</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for policy in policies %}
+                        <tr>
+                            <td>#{{ policy.id }}</td>
+                            <td>{{ policy.policy_name }}</td>
+                            <td>${{ "%.2f"|format(policy.coverage_amount) }}</td>
+                            <td>${{ "%.2f"|format(policy.premium_amount) }}/month</td>
+                            <td>{{ policy.policy_term }} years</td>
+                            <td>
+                                {% if policy.status == 'active' %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px;">
+                                <i class="fas fa-info-circle" style="font-size: 2rem; color: #999;"></i>
+                                <p>No policies found in this category</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center;">
+                <a href="{{ url_for('update_category', category_id=category.id) }}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit Category
+                </a>
+                <a href="{{ url_for('add_policy') }}?category_id={{ category.id }}" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Add Policy
+                </a>
+                <a href="{{ url_for('admin_categories') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Categories
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.card-header {
+    padding: 40px 30px;
+}
+
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-warning {
+    background: #ffc107;
+    color: #212529;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.badge-danger {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+@media (max-width: 768px) {
+    .statistics {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

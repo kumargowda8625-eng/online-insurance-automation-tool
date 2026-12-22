@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Insurance Policies - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">Available Insurance Policies</h1>
+    
+    <!-- Horizontal Filter Bar -->
+    <div class="filter-bar" style="background: #1c68b5; padding: 20px; border-radius: 10px; margin-bottom: 30px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+        
+        <!-- Search Input -->
+        <div style="flex: 2; min-width: 250px;">
+            <input type="text" id="searchPolicies" class="form-control" placeholder="Search policies..." style="width: 100%;">
+        </div>
+        
+        <!-- Category Filter Dropdown -->
+        <div style="flex: 1; min-width: 180px;">
+            <select id="categoryFilter" class="form-control" style="width: 100%;">
+                <option value="all">All Categories</option>
+                <option value="Life Insurance">Life Insurance</option>
+                <option value="Health Insurance">Health Insurance</option>
+                <option value="Motor Insurance">Motor Insurance</option>
+                <option value="Travel Insurance">Travel Insurance</option>
+                <option value="Home Insurance">Home Insurance</option>
+                <option value="Fire and Marine Insurance">Fire and Marine Insurance</option>
+                <option value="Pet Insurance">Pet Insurance</option>
+                <option value="Cyber Insurance">Cyber Insurance</option>
+                <option value="Business Insurance">Business Insurance</option>
+                <option value="Liability Insurance">Liability Insurance</option>
+                <option value="Crop Insurance">Crop Insurance</option>
+                <option value="Wedding Insurance">Wedding Insurance</option>
+                <option value="Event Insurance">Event Insurance</option>
+                <option value="Marine Cargo Insurance">Marine Cargo Insurance</option>
+                <option value="Engineering Insurance">Engineering Insurance</option>
+                <option value="Aviation Insurance">Aviation Insurance</option>
+                <option value="Credit Insurance">Credit Insurance</option>
+                <option value="Directors & Officers (D&O)">Directors &amp; Officers (D&O)</option>
+                <option value="Kidnap & Ransom">Kidnap &amp; Ransom</option>
+                <option value="Agriculture Insurance">Agriculture Insurance</option>
+                <option value="Gadget Insurance">Gadget Insurance</option>
+                <option value="Boat & Watercraft">Boat &amp; Watercraft</option>
+                <option value="Fine Art Insurance">Fine Art Insurance</option>
+                <option value="Political Risk">Political Risk</option>
+                <option value="Trade Credit">Trade Credit</option>
+            </select>
+        </div>
+        
+        <!-- Sort By Dropdown -->
+        <div style="flex: 1; min-width: 150px;">
+            <select id="sortBy" class="form-control" style="width: 100%;">
+                <option value="default">Sort By: Default</option>
+                <option value="name_asc">Name (A-Z)</option>
+                <option value="name_desc">Name (Z-A)</option>
+                <option value="premium_asc">Premium (Low to High)</option>
+                <option value="premium_desc">Premium (High to Low)</option>
+                <option value="coverage_asc">Coverage (Low to High)</option>
+                <option value="coverage_desc">Coverage (High to Low)</option>
+            </select>
+        </div>
+        
+        <!-- Clear Filters Button -->
+        <div>
+            <button onclick="clearFilters()" class="btn btn-secondary" style="white-space: nowrap;">
+                <i class="fas fa-times"></i> Clear
+            </button>
+        </div>
+    </div>
+    
+    <!-- Results Count -->
+    <div id="resultsCount" style="margin-bottom: 15px; color: #666;">
+        Showing <span id="visibleCount">{{ policies|length }}</span> of <span id="totalCount">{{ policies|length }}</span> policies
+    </div>
+    
+    <div class="policy-grid" id="policiesGrid">
+        {% for policy in policies %}
+        <div class="policy-card policy-item" 
+             data-category="{{ policy.category_name }}"
+             data-name="{{ policy.policy_name }}"
+             data-premium="{{ policy.premium_amount|float if policy.premium_amount else 0 }}"
+             data-coverage="{{ policy.coverage_amount|float if policy.coverage_amount else 0 }}">
+            <div class="policy-header">
+                <i class="fas {% if policy.icon %}{{ policy.icon }}{% else %}fa-shield-alt{% endif %}"></i>
+                <h3>{{ policy.policy_name }}</h3>
+                <p>{{ policy.category_name }}</p>
+            </div>
+            <div class="policy-body">
+                <p>{{ policy.description[:120] if policy.description else 'No description available' }}...</p>
+                
+                <div class="policy-price">
+                    ₹{{ "%.2f"|format(policy.premium_amount|float) if policy.premium_amount else '0.00' }}/month
+                </div>
+                
+                <ul class="policy-features">
+                    <li><i class="fas fa-check-circle"></i> Coverage: ₹{{ "%.2f"|format(policy.coverage_amount|float) if policy.coverage_amount else '0.00' }}</li>
+                    <li><i class="fas fa-check-circle"></i> Term: {{ policy.policy_term if policy.policy_term else 'N/A' }} years</li>
+                    <li><i class="fas fa-check-circle"></i> Age: {{ policy.min_age if policy.min_age else '18' }} - {{ policy.max_age if policy.max_age else '65' }} years</li>
+                    {% if policy.features and policy.features|trim != '' %}
+                        {% set features_list = policy.features.split(',') %}
+                        <li class="features-separator"><i class="fas fa-gem"></i> Key Benefits:</li>
+                        {% for feature in features_list[:4] %}  <!-- Show max 4 features -->
+                            <li><i class="fas fa-star"></i> {{ feature|trim }}</li>
+                        {% endfor %}
+                        {% if features_list|length > 4 %}
+                            <li><i class="fas fa-ellipsis-h"></i> +{{ features_list|length - 4 }} more</li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <div style="margin-top: 20px;">
+                    <a href="{{ url_for('apply_policy', policy_id=policy.id) }}" class="btn btn-primary" style="width: 100%;">
+                        Apply Now
+                    </a>
+                </div>
+                <div style="margin-top: 10px; text-align: center;">
+                    <div class="rating" data-policy-id="{{ policy.id }}">
+                        {% for i in range(5) %}
+                        <i class="fas fa-star" style="color: #ffc107; cursor: pointer;" onclick="ratePolicy({{ policy.id }}, {{ i+1 }})"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+            <i class="fas fa-info-circle" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h3>No Policies Available</h3>
+            <p>There are no insurance policies available at the moment. Please check back later.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+let currentPolicies = [];
+
+function ratePolicy(policyId, rating) {
+    fetch(`/user/rate_policy/${policyId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `rating=${rating}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if(data.success) {
+            alert('Thank you for rating this policy!');
+        } else {
+            alert('Please login to rate policies');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while rating. Please try again.');
+    });
+}
+
+function filterAndSortPolicies() {
+    let searchText = document.getElementById('searchPolicies').value.toLowerCase();
+    let categoryFilter = document.getElementById('categoryFilter').value;
+    let sortBy = document.getElementById('sortBy').value;
+    
+    let policies = Array.from(document.getElementsByClassName('policy-item'));
+    let visibleCount = 0;
+    
+    // Filter policies
+    policies.forEach(function(policy) {
+        let title = policy.dataset.name ? policy.dataset.name.toLowerCase() : policy.querySelector('h3').textContent.toLowerCase();
+        let category = policy.dataset.category;
+        let showBySearch = title.includes(searchText);
+        let showByCategory = (categoryFilter === 'all' || category === categoryFilter);
+        
+        if (showBySearch && showByCategory) {
+            policy.style.display = 'block';
+            visibleCount++;
+        } else {
+            policy.style.display = 'none';
+        }
+    });
+    
+    // Sort visible policies
+    if (sortBy !== 'default') {
+        let visiblePolicies = policies.filter(p => p.style.display !== 'none');
+        let parent = document.getElementById('policiesGrid');
+        
+        visiblePolicies.sort(function(a, b) {
+            switch(sortBy) {
+                case 'name_asc':
+                    return a.dataset.name.localeCompare(b.dataset.name);
+                case 'name_desc':
+                    return b.dataset.name.localeCompare(a.dataset.name);
+                case 'premium_asc':
+                    return parseFloat(a.dataset.premium) - parseFloat(b.dataset.premium);
+                case 'premium_desc':
+                    return parseFloat(b.dataset.premium) - parseFloat(a.dataset.premium);
+                case 'coverage_asc':
+                    return parseFloat(a.dataset.coverage) - parseFloat(b.dataset.coverage);
+                case 'coverage_desc':
+                    return parseFloat(b.dataset.coverage) - parseFloat(a.dataset.coverage);
+                default:
+                    return 0;
+            }
+        });
+        
+        // Reorder in DOM
+        visiblePolicies.forEach(p => parent.appendChild(p));
+    }
+    
+    // Update results count
+    document.getElementById('visibleCount').textContent = visibleCount;
+    
+    // Show/hide no results message
+    let noResultsMsg = document.getElementById('noResultsMessage');
+    if (visibleCount === 0) {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('div');
+            noResultsMsg.id = 'noResultsMessage';
+            noResultsMsg.style.gridColumn = '1/-1';
+            noResultsMsg.style.textAlign = 'center';
+            noResultsMsg.style.padding = '50px';
+            noResultsMsg.innerHTML = '<i class="fas fa-search" style="font-size: 3rem; color: #6c757d; margin-bottom: 20px;"></i><h3>No Policies Found</h3><p>No policies match your search criteria. Please try different filters.</p>';
+            document.getElementById('policiesGrid').appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+
+function clearFilters() {
+    document.getElementById('searchPolicies').value = '';
+    document.getElementById('categoryFilter').value = 'all';
+    document.getElementById('sortBy').value = 'default';
+    filterAndSortPolicies();
+}
+
+// Event listeners
+document.getElementById('searchPolicies').addEventListener('keyup', filterAndSortPolicies);
+document.getElementById('categoryFilter').addEventListener('change', filterAndSortPolicies);
+document.getElementById('sortBy').addEventListener('change', filterAndSortPolicies);
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    filterAndSortPolicies();
+});
+</script>
+
+<style>
+/* Additional styles for better display */
+.policy-card {
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.policy-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+.policy-header i {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    color: var(--white);
+}
+
+.rating i {
+    transition: color 0.2s;
+}
+
+.rating i:hover {
+    color: #ffa000 !important;
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btn-secondary:hover {
+    background-color: #0a69b1;
+}
+
+.filter-bar {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+@media (max-width: 768px) {
+    .filter-bar {
+        flex-direction: column;
+    }
+    
+    .filter-bar > div {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

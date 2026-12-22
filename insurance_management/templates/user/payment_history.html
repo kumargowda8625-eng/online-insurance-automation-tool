@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Payment History - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px; margin: 40px auto;">
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #1e3c72, #2a5298); color: white;">
+            <h2 style="margin: 0;"><i class="fas fa-credit-card"></i> My Payment History</h2>
+        </div>
+        <div class="card-body">
+            <!-- Summary Cards -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-receipt" style="font-size: 30px; color: #2a5298;"></i>
+                    <h3>{{ total_payments }}</h3>
+                    <small>Total Payments</small>
+                </div>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-rupee-sign" style="font-size: 30px; color: #27ae60;"></i>
+                    <h3>₹{{ "%.2f"|format(total_amount) }}</h3>
+                    <small>Total Amount Paid</small>
+                </div>
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center;">
+                    <i class="fas fa-percent" style="font-size: 30px; color: #e67e22;"></i>
+                    <h3>₹{{ "%.2f"|format(total_interest) }}</h3>
+                    <small>Total Late Fees</small>
+                </div>
+            </div>
+
+            <!-- Payments Table -->
+            <div style="overflow-x: auto;">
+                <table class="table" style="width: 100%; border-collapse: collapse;">
+                    <thead style="background: #2c3e50; color: white;">
+                        <tr>
+                            <th style="padding: 12px;">Transaction ID</th>
+                            <th style="padding: 12px;">Policy Name</th>
+                            <th style="padding: 12px;">Payment Date</th>
+                            <th style="padding: 12px;">Base Amount</th>
+                            <th style="padding: 12px;">Late Fee</th>
+                            <th style="padding: 12px;">Total Paid</th>
+                            <th style="padding: 12px;">Method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr style="border-bottom: 1px solid #e9ecef;">
+                            <td style="padding: 12px; font-family: monospace;">{{ payment.transaction_id }}</td>
+                            <td style="padding: 12px;">
+                                <strong>{{ payment.policy_name }}</strong><br>
+                                <small>{{ payment.policy_number }}</small>
+                            </td>
+                            <td style="padding: 12px;">{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                            <td style="padding: 12px;">₹{{ "%.2f"|format(payment.base_amount) }}</td>
+                            <td style="padding: 12px;">
+                                {% if payment.interest_applied > 0 %}
+                                    <span style="color: #e74c3c;">+ ₹{{ "%.2f"|format(payment.interest_applied) }}</span>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px; font-weight: bold;">₹{{ "%.2f"|format(payment.amount) }}</td>
+                            <td style="padding: 12px;">{{ payment.payment_method|upper }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-credit-card" style="font-size: 48px; color: #ccc;"></i>
+                                <p>No payments made yet.</p>
+                                <a href="{{ url_for('user_policies') }}" class="btn btn-primary">Browse Policies</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="{{ url_for('user_profile') }}" class="btn btn-secondary">← Back to Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .table th, .table td {
+        text-align: left;
+        border-bottom: 1px solid #e9ecef;
+    }
+    @media (max-width: 768px) {
+        .table th, .table td {
+            padding: 8px;
+            font-size: 0.85rem;
+        }
+    }
+</style>
+{% endblock %}

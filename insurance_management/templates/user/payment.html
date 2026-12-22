@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Make Payment - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Payment for {{ policy.policy_name }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if not show_payment_required %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i> No payment due at this time.
+                            Next payment is due on <strong>{{ policy.next_payment_due.strftime('%Y-%m-%d') if policy.next_payment_due else 'N/A' }}</strong>.
+                        </div>
+                        <a href="{{ url_for('my_applications') }}" class="btn btn-primary">Back to Applications</a>
+                    {% else %}
+                        <div class="row mb-4">
+                            <div class="col-sm-6">
+                                <strong>Policy Number:</strong> {{ policy.policy_number }}
+                            </div>
+                            <div class="col-sm-6">
+                                <strong>Due Date:</strong> {{ due_date.strftime('%Y-%m-%d') }}
+                            </div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <h5>Payment Breakdown</h5>
+                                <table class="table table-sm table-borderless">
+                                    <tr>
+                                        <td>Premium amount ({{ policy.payment_frequency }}):</td>
+                                        <td class="text-end">₹{{ "%.2f"|format(premium_amount) }}</td>
+                                    </tr>
+                                    {% if interest_applied %}
+                                    <tr class="text-warning">
+                                        <td>Late payment fee (3%):</td>
+                                        <td class="text-end">+ ₹{{ "%.2f"|format(interest_amount) }}</td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td><strong>Total amount due:</strong></td>
+                                        <td class="text-end"><strong>₹{{ amount_due }}</strong></td>
+                                    </tr>
+                                    {% else %}
+                                    <tr class="table-active">
+                                        <td><strong>Total amount due:</strong></td>
+                                        <td class="text-end"><strong>₹{{ amount_due }}</strong></td>
+                                    </tr>
+                                    {% endif %}
+                                </table>
+                                {% if interest_applied %}
+                                    <small class="text-danger">* Late fee of 3% has been added because payment is after due date.</small>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('process_payment', user_policy_id=policy.id) }}">
+                            <div class="form-group">
+                                <label>Payment Method</label>
+                                <input type="text" class="form-control" value="{{ policy.payment_method }}" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Total Amount to Pay</label>
+                                <input type="text" class="form-control" value="₹{{ amount_due }}" readonly>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-block">
+                                <i class="fas fa-credit-card"></i> Pay Now
+                            </button>
+                            <a href="{{ url_for('my_applications') }}" class="btn btn-secondary btn-block mt-2">Cancel</a>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

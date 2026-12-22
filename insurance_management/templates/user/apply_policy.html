@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for Policy - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Apply for {{ policy.policy_name }}</h2>
+            <p>Category: {{ policy.category_name }}</p>
+        </div>
+
+        <div style="background: var(--light-bg); padding: 20px; border-radius: 10px; margin-bottom: 30px;">
+            <h3>Policy Summary</h3>
+            <p><strong>Coverage Amount:</strong> ₹{{ "%.2f"|format(policy.coverage_amount|float) }}</p>
+            <p><strong>Monthly Premium:</strong> ₹{{ "%.2f"|format(policy.premium_amount|float) }}/month</p>
+            <p><strong>Yearly Premium:</strong> ₹{{ "%.2f"|format(policy.premium_amount|float * 12) }}/year</p>
+            <p><strong>Policy Term:</strong> {{ policy.policy_term }} years</p>
+            <p><strong>Age Limit:</strong> {{ policy.min_age }} - {{ policy.max_age }} years</p>
+        </div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="nominee_name">Nominee Name *</label>
+                <input type="text" class="form-control" id="nominee_name" name="nominee_name" required
+                       placeholder="Enter nominee's full name">
+            </div>
+
+            <div class="form-group">
+                <label for="nominee_relation">Relation with Nominee *</label>
+                <select class="form-control" id="nominee_relation" name="nominee_relation" required>
+                    <option value="">Select relation</option>
+                    <option value="Spouse">Spouse</option>
+                    <option value="Child">Child</option>
+                    <option value="Parent">Parent</option>
+                    <option value="Sibling">Sibling</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_method">Payment Method *</label>
+                <select class="form-control" id="payment_method" name="payment_method" required>
+                    <option value="">Select payment method</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Net Banking">Net Banking</option>
+                    <option value="UPI">UPI</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_frequency">Payment Frequency <span class="text-danger">*</span></label>
+                <select name="payment_frequency" id="payment_frequency" class="form-control" required>
+                    <option value="monthly">Monthly</option>
+                    <option value="yearly">Yearly</option>
+                </select>
+                <small class="form-text text-muted">
+                    Monthly premium: ₹{{ "%.2f"|format(policy.premium_amount|float) }}<br>
+                    Yearly premium: ₹{{ "%.2f"|format(policy.premium_amount|float * 12) }}
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" required> I confirm that all information provided is correct and I agree to the <a href="#" style="color: var(--secondary-color);">terms and conditions</a>.
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-paper-plane"></i> Submit Application
+            </button>
+
+            <a href="{{ url_for('user_policies') }}" class="btn" style="width: 100%; margin-top: 10px; background: var(--light-bg);">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+{% endblock %}

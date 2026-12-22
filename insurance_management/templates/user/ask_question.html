@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Ask Question - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <h1 style="margin-bottom: 30px;">Ask a Question</h1>
+    
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h3>Submit Your Question</h3>
+        </div>
+        <form method="POST">
+            <div class="form-group">
+                <label for="question">Your Question *</label>
+                <textarea class="form-control" id="question" name="question" rows="5" required 
+                          placeholder="Type your question here..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Submit Question
+            </button>
+        </form>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3>Previous Questions & Answers</h3>
+        </div>
+        <div style="max-height: 500px; overflow-y: auto;">
+            {% for question in questions %}
+            <div style="border-bottom: 1px solid var(--light-bg); padding: 20px 0;">
+                <div style="margin-bottom: 10px;">
+                    <strong>You asked:</strong>
+                    <p>{{ question.question }}</p>
+                    <small class="text-muted">{{ question.asked_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                </div>
+                
+                {% if question.answer %}
+                <div style="background: var(--light-bg); padding: 15px; border-radius: 10px;">
+                    <strong>Admin's Answer:</strong>
+                    <p>{{ question.answer }}</p>
+                    <small class="text-muted">{{ question.answered_date.strftime('%Y-%m-%d %H:%M') if question.answered_date }}</small>
+                </div>
+                {% else %}
+                <div style="color: var(--warning-color);">
+                    <i class="fas fa-clock"></i> Awaiting response from admin
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <p style="text-align: center; padding: 20px;">No questions yet</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

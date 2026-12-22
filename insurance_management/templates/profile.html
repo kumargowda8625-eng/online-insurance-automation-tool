@@ -1,0 +1,35 @@
+<!-- templates/user/profile.html -->
+{% extends "base.html" %}
+
+{% block title %}My Profile - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2>My Profile</h2>
+        </div>
+        <div class="card-body">
+            <!-- Profile Picture -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                {% if user.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/users/' + user.profile_pic) }}" 
+                         alt="Profile Picture" 
+                         style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%; border: 3px solid var(--secondary-color);">
+                {% else %}
+                    <i class="fas fa-user-circle" style="font-size: 150px; color: #ccc;"></i>
+                {% endif %}
+            </div>
+            <p><strong>Name:</strong> {{ user.full_name }}</p>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <p><strong>Phone:</strong> {{ user.phone or 'N/A' }}</p>
+            <p><strong>Address:</strong> {{ user.address or 'N/A' }}</p>
+            <p><strong>Date of Birth:</strong> {{ user.date_of_birth.strftime('%d-%m-%Y') if user.date_of_birth else 'N/A' }}</p>
+            <p><strong>Occupation:</strong> {{ user.occupation or 'N/A' }}</p>
+            <p><strong>Annual Income:</strong> ₹{{ "%.2f"|format(user.annual_income|float) if user.annual_income else '0.00' }}</p>
+            <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

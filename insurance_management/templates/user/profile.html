@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1000px; margin: 40px auto;">
+    <div class="profile-card" style="background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden;">
+
+        <!-- Cover Photo with Avatar -->
+        <div style="background: linear-gradient(135deg, #1e3c72, #2a5298); padding: 50px 20px; text-align: center; position: relative;">
+            <div style="width: 130px; height: 130px; background: white; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; border: 5px solid white; box-shadow: 0 5px 20px rgba(0,0,0,0.2);">
+                {% if user.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/users/' + user.profile_pic) }}"
+                         alt="{{ user.full_name }}"
+                         style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                {% else %}
+                    <i class="fas fa-user-circle" style="font-size: 90px; color: #2a5298;"></i>
+                {% endif %}
+            </div>
+            <h1 style="color: white; margin: 10px 0; font-size: 2.5rem; font-weight: 600;">{{ user.full_name }}</h1>
+            <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem; margin-bottom: 5px;">
+                <i class="fas fa-envelope"></i> {{ user.email }}
+            </p>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1rem;">
+                <i class="fas fa-calendar-alt"></i> Member since {{ user.created_at.strftime('%B %d, %Y') if user.created_at else 'N/A' }}
+            </p>
+        </div>
+
+        <!-- Account Status Bar -->
+        <div style="background: #f8fafc; padding: 15px 30px; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+                <span style="font-weight: 600; color: #2c3e50;">Account Status:</span>
+                {% if user.is_active %}
+                    <span style="background: #27ae60; color: white; padding: 5px 20px; border-radius: 50px; margin-left: 10px; font-size: 0.9rem;">
+                        <i class="fas fa-check-circle"></i> ACTIVE
+                    </span>
+                {% else %}
+                    <span style="background: #e74c3c; color: white; padding: 5px 20px; border-radius: 50px; margin-left: 10px; font-size: 0.9rem;">
+                        <i class="fas fa-ban"></i> BLOCKED
+                    </span>
+                {% endif %}
+            </div>
+            <div>
+                <span style="font-weight: 600; color: #2c3e50;">User ID:</span>
+                <span style="margin-left: 5px; color: #6c757d; background: white; padding: 5px 15px; border-radius: 50px;">#{{ user.id }}</span>
+            </div>
+        </div>
+
+        <!-- Personal Details Section -->
+        <div style="padding: 40px;">
+            <h2 style="color: #2c3e50; margin-bottom: 30px; font-size: 1.8rem; border-bottom: 3px solid #2a5298; padding-bottom: 15px;">
+                <i class="fas fa-id-card" style="margin-right: 10px; color: #2a5298;"></i>Personal Information
+            </h2>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px;">
+                <!-- Full Name -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-user" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Full Name</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.full_name }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Username -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-at" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Username</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.username }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-envelope" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Email Address</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.email }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-phone" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Phone Number</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.phone or 'Not provided' }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date of Birth -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-calendar" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Date of Birth</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.date_of_birth or 'Not provided' }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occupation -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-briefcase" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Occupation</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.occupation or 'Not provided' }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Annual Income -->
+                <div style="background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-money-bill-wave" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div>
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Annual Income</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">
+                                {% if user.annual_income %}
+                                    ₹{{ "{:,.2f}".format(user.annual_income|float) }}
+                                {% else %}
+                                    Not provided
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address (Full Width) -->
+                <div style="grid-column: span 2; background: #f8fafc; padding: 20px; border-radius: 10px; border-left: 4px solid #2a5298;">
+                    <div style="display: flex; align-items: center;">
+                        <i class="fas fa-map-marker-alt" style="font-size: 24px; color: #2a5298; width: 40px;"></i>
+                        <div style="flex: 1;">
+                            <small style="color: #6c757d; display: block; font-size: 0.85rem; text-transform: uppercase;">Residential Address</small>
+                            <strong style="font-size: 1.2rem; color: #2c3e50;">{{ user.address or 'Not provided' }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Summary Card -->
+            <div style="margin-top: 40px; background: linear-gradient(135deg, #f8fafc, #e9ecef); padding: 25px; border-radius: 10px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px; font-size: 1.4rem;">
+                    <i class="fas fa-history"></i> Registration Summary
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div>
+                        <small style="color: #6c757d; display: block; font-size: 0.85rem;">Registration Date</small>
+                        <strong style="font-size: 1.1rem;">{{ user.created_at.strftime('%B %d, %Y at %I:%M %p') if user.created_at else 'N/A' }}</strong>
+                    </div>
+                    <div>
+                        <small style="color: #6c757d; display: block; font-size: 0.85rem;">Account Age</small>
+                        <strong style="font-size: 1.1rem;">
+                            {% if user.created_at %}
+                                {% set days = (now() - user.created_at).days %}
+                                {% if days < 30 %}
+                                    {{ days }} days
+                                {% elif days < 365 %}
+                                    {{ (days/30)|int }} months
+                                {% else %}
+                                    {{ (days/365)|int }} years
+                                {% endif %}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </strong>
+                    </div>
+                    <div>
+                        <small style="color: #6c757d; display: block; font-size: 0.85rem;">Last Updated</small>
+                        <strong style="font-size: 1.1rem;">{{ user.updated_at.strftime('%B %d, %Y') if user.updated_at else 'N/A' }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Statistics -->
+            <div style="margin-top: 40px;">
+                <h3 style="color: #2c3e50; margin-bottom: 20px; font-size: 1.4rem;">
+                    <i class="fas fa-chart-bar"></i> Quick Statistics
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <i class="fas fa-file-contract" style="font-size: 30px; color: #2a5298;"></i>
+                        <h4 style="margin: 10px 0 5px; color: #2c3e50;">{{ total_policies|default(0) }}</h4>
+                        <small style="color: #6c757d;">Total Policies</small>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <i class="fas fa-check-circle" style="font-size: 30px; color: #27ae60;"></i>
+                        <h4 style="margin: 10px 0 5px; color: #2c3e50;">{{ approved_policies|default(0) }}</h4>
+                        <small style="color: #6c757d;">Approved</small>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <i class="fas fa-clock" style="font-size: 30px; color: #f39c12;"></i>
+                        <h4 style="margin: 10px 0 5px; color: #2c3e50;">{{ pending_policies|default(0) }}</h4>
+                        <small style="color: #6c757d;">Pending</small>
+                    </div>
+                    <div style="text-align: center; padding: 20px; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+                        <i class="fas fa-star" style="font-size: 30px; color: #f1c40f;"></i>
+                        <h4 style="margin: 10px 0 5px; color: #2c3e50;">4.5</h4>
+                        <small style="color: #6c757d;">Avg Rating</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== RECENT PAYMENTS (OPTIONAL) ========== -->
+<!-- Recent Payments Section with Interest -->
+{% if recent_payments and recent_payments|length > 0 %}
+<div style="margin-top: 30px;">
+    <h3 style="color: #2c3e50; margin-bottom: 20px; font-size: 1.4rem;">
+        <i class="fas fa-clock"></i> Recent Payments
+    </h3>
+    <div style="background: #f8fafc; border-radius: 10px; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+            <thead style="background: #2c3e50; color: white;">
+                <tr>
+                    <th style="padding: 12px;">Date</th>
+                    <th style="padding: 12px;">Policy</th>
+                    <th style="padding: 12px;">Base Amount</th>
+                    <th style="padding: 12px;">Late Fee</th>
+                    <th style="padding: 12px;">Total Paid</th>
+                    <th style="padding: 12px;">Transaction ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in recent_payments %}
+                <tr style="border-bottom: 1px solid #e9ecef;">
+                    <td style="padding: 12px;">{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                    <td style="padding: 12px;"><strong>{{ payment.policy_name }}</strong></td>
+                    <td style="padding: 12px;">₹{{ "%.2f"|format(payment.amount - payment.interest_applied) }}</td>
+                    <td style="padding: 12px;">
+                        {% if payment.interest_applied > 0 %}
+                            <span style="color: #e74c3c;">+ ₹{{ "%.2f"|format(payment.interest_applied) }}</span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; font-weight: bold;">₹{{ "%.2f"|format(payment.amount) }}</td>
+                    <td style="padding: 12px; font-family: monospace;">{{ payment.transaction_id }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="padding: 15px; text-align: center;">
+            <a href="{{ url_for('user_payment_history') }}" style="color: #2a5298;">View Full History →</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+            <!-- Action Buttons (including Payment History) -->
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 50px; flex-wrap: wrap;">
+                <a href="{{ url_for('user_dashboard') }}" class="action-btn" style="background: #2a5298; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{{ url_for('user_policies') }}" class="action-btn" style="background: #27ae60; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-search"></i> Browse Policies
+                </a>
+                <a href="{{ url_for('my_applications') }}" class="action-btn" style="background: #00bcd4; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-list"></i> My Applications
+                </a>
+                <!-- NEW PAYMENT HISTORY BUTTON -->
+                <a href="{{ url_for('user_payment_history') }}" class="action-btn" style="background: #8e44ad; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-credit-card"></i> Payment History
+                </a>
+                <a href="{{ url_for('edit_profile') }}" class="action-btn" style="background: #e67e22; color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.3s;">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    @media (max-width: 768px) {
+        [style*="grid-template-columns: repeat(2, 1fr)"] {
+            grid-template-columns: 1fr !important;
+        }
+
+        [style*="grid-column: span 2"] {
+            grid-column: span 1 !important;
+        }
+
+        [style*="grid-template-columns: repeat(4, 1fr)"] {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+
+        h1 {
+            font-size: 2rem !important;
+        }
+    }
+</style>
+{% endblock %}

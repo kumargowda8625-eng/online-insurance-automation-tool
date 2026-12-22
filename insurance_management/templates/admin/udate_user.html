@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Update User - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-user-edit" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Update User Information</h2>
+            <p>Edit user details for: <strong>{{ user.full_name }}</strong></p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('update_user', user_id=user.id) }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" value="{{ user.username }}" readonly disabled>
+                <small class="text-muted">Username cannot be changed</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="full_name">Full Name *</label>
+                <input type="text" class="form-control" id="full_name" name="full_name" required 
+                       value="{{ user.full_name }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" class="form-control" id="email" name="email" required 
+                       value="{{ user.email }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" class="form-control" id="phone" name="phone" 
+                       value="{{ user.phone or '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="address">Address</label>
+                <textarea class="form-control" id="address" name="address" rows="3">{{ user.address or '' }}</textarea>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="dob">Date of Birth</label>
+                    <input type="date" class="form-control" id="dob" name="dob" 
+                           value="{{ user.date_of_birth }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="occupation">Occupation</label>
+                    <input type="text" class="form-control" id="occupation" name="occupation" 
+                           value="{{ user.occupation or '' }}">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="income">Annual Income ($)</label>
+                <input type="number" class="form-control" id="income" name="income" step="0.01" 
+                       value="{{ user.annual_income or 0 }}">
+            </div>
+            
+            <!-- User Status Toggle - Block/Unblock User -->
+            <div class="form-group">
+                <label><i class="fas fa-ban"></i> User Status</label>
+                <div>
+                    <label style="margin-right: 20px; display: inline-block; padding: 10px; border: 2px solid #28a745; border-radius: 5px; {% if user.is_active %}background: #28a745; color: white;{% endif %}">
+                        <input type="radio" name="is_active" value="on" {% if user.is_active %}checked{% endif %} style="margin-right: 5px;">
+                        <i class="fas fa-check-circle"></i> Active
+                    </label>
+                    <label style="display: inline-block; padding: 10px; border: 2px solid #dc3545; border-radius: 5px; {% if not user.is_active %}background: #dc3545; color: white;{% endif %}">
+                        <input type="radio" name="is_active" value="off" {% if not user.is_active %}checked{% endif %} style="margin-right: 5px;">
+                        <i class="fas fa-ban"></i> Blocked
+                    </label>
+                </div>
+                <small class="text-muted">
+                    {% if user.is_active %}
+                        <span style="color: green;">✓ User is currently ACTIVE and can access the system</span>
+                    {% else %}
+                        <span style="color: red;">✗ User is currently BLOCKED and cannot login</span>
+                    {% endif %}
+                </small>
+            </div>
+            
+            <!-- Account Information -->
+            <div class="form-group">
+                <label><i class="fas fa-info-circle"></i> Account Information</label>
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                    <p><strong>User ID:</strong> {{ user.id }}</p>
+                    <p><strong>Username:</strong> {{ user.username }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>Registered:</strong> {{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else 'N/A' }}</p>
+                    <p><strong>Status:</strong> 
+                        {% if user.is_active %}
+                            <span style="color: green; font-weight: bold;">Active</span>
+                        {% else %}
+                            <span style="color: red; font-weight: bold;">Blocked</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+                    <i class="fas fa-save"></i> Update User
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ url_for('admin_users') }}" style="color: #3498db; text-decoration: none;">
+                    <i class="fas fa-arrow-left"></i> Back to Users List
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #2c3e50;
+    }
+    
+    .form-group label i {
+        margin-right: 8px;
+        color: #3498db;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #ecf0f1;
+        border-radius: 5px;
+        font-size: 1rem;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #3498db;
+    }
+    
+    input[readonly], input:disabled {
+        background-color: #ecf0f1;
+        cursor: not-allowed;
+    }
+    
+    .btn-primary {
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+    
+    .text-muted {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    .card {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        padding: 30px;
+    }
+    
+    .card-header {
+        border-bottom: 2px solid #ecf0f1;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .card-header h2 {
+        color: #2c3e50;
+        margin: 10px 0 0;
+    }
+    
+    .card-header i {
+        color: #3498db;
+    }
+</style>
+{% endblock %}

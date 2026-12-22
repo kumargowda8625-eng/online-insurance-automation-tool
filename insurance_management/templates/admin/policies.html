@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Policies - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1>Insurance Policies</h1>
+        <a href="{{ url_for('add_policy') }}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Add New Policy
+        </a>
+    </div>
+    
+    <!-- Search and Filter Bar -->
+    <div style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center;">
+        <!-- Search Input -->
+        <div style="flex: 2; min-width: 250px;">
+            <input type="text" id="searchPolicies" class="form-control" placeholder="Search policies..." style="width: 100%;">
+        </div>
+        
+        <!-- Filter Dropdown -->
+        <div style="flex: 1; min-width: 200px;">
+            <select id="sortFilter" class="form-control" style="width: 100%;">
+                <option value="default">Sort By: Default</option>
+                <option value="name_asc">Name (A-Z)</option>
+                <option value="name_desc">Name (Z-A)</option>
+                <option value="premium_asc">Premium (Low to High)</option>
+                <option value="premium_desc">Premium (High to Low)</option>
+                <option value="coverage_asc">Coverage (Low to High)</option>
+                <option value="coverage_desc">Coverage (High to Low)</option>
+            </select>
+        </div>
+        
+        <!-- Clear Button -->
+        <div>
+            <button onclick="clearFilters()" class="btn btn-secondary">
+                <i class="Clear"></i> Clear
+            </button>
+        </div>
+    </div>
+    
+    <!-- Results Count -->
+    <div style="margin-bottom: 15px; color: #666;">
+        Showing <span id="visibleCount">{{ policies|length }}</span> of <span id="totalCount">{{ policies|length }}</span> policies
+    </div>
+    
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Policy Number</th>
+                        <th>Policy Name</th>
+                        <th>Category</th>
+                        <th>Coverage</th>
+                        <th>Premium</th>
+                        <th>Term</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="policiesTableBody">
+                    {% if policies %}
+                        {% for policy in policies %}
+                        <tr class="policy-row" 
+                            data-id="{{ policy.id }}"
+                            data-name="{{ policy.policy_name|lower }}"
+                            data-category="{{ policy.category_name|lower }}"
+                            data-premium="{{ policy.premium_amount|float if policy.premium_amount else 0 }}"
+                            data-coverage="{{ policy.coverage_amount|float if policy.coverage_amount else 0 }}">
+                            <td>{{ policy.id }}</td>
+                            <td>{{ policy.policy_number }}</td>
+                            <td>{{ policy.policy_name }}</td>
+                            <td>{{ policy.category_name }}</td>
+                            <td>₹{{ "%.2f"|format(policy.coverage_amount|float) if policy.coverage_amount else '0.00' }}</td>
+                            <td>₹{{ "%.2f"|format(policy.premium_amount|float) if policy.premium_amount else '0.00' }}</td>
+                            <td>{{ policy.policy_term if policy.policy_term else 'N/A' }} years</td>
+                            <td>
+                                {% if policy.status == 'active' %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- View Button -->
+                                <a href="{{ url_for('view_policy', policy_id=policy.id) }}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ url_for('update_policy', policy_id=policy.id) }}" class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('delete_policy', policy_id=policy.id) }}" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this policy?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align: center;">No policies found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Search and Filter Script -->
+<script>
+function filterAndSortPolicies() {
+    let searchText = document.getElementById('searchPolicies').value.toLowerCase();
+    let sortBy = document.getElementById('sortFilter').value;
+    
+    let tbody = document.getElementById('policiesTableBody');
+    let rows = Array.from(document.getElementsByClassName('policy-row'));
+    let visibleCount = 0;
+    
+    // First, filter by search text
+    let filteredRows = rows.filter(row => {
+        let name = row.dataset.name || '';
+        let category = row.dataset.category || '';
+        let matchesSearch = name.includes(searchText) || category.includes(searchText);
+        
+        if (matchesSearch) {
+            visibleCount++;
+            return true;
+        }
+        return false;
+    });
+    
+    // Then sort the filtered rows
+    if (sortBy !== 'default') {
+        filteredRows.sort((a, b) => {
+            switch(sortBy) {
+                case 'name_asc':
+                    return a.dataset.name.localeCompare(b.dataset.name);
+                case 'name_desc':
+                    return b.dataset.name.localeCompare(a.dataset.name);
+                case 'premium_asc':
+                    return parseFloat(a.dataset.premium) - parseFloat(b.dataset.premium);
+                case 'premium_desc':
+                    return parseFloat(b.dataset.premium) - parseFloat(a.dataset.premium);
+                case 'coverage_asc':
+                    return parseFloat(a.dataset.coverage) - parseFloat(b.dataset.coverage);
+                case 'coverage_desc':
+                    return parseFloat(b.dataset.coverage) - parseFloat(a.dataset.coverage);
+                default:
+                    return 0;
+            }
+        });
+    }
+    
+    // Update display
+    rows.forEach(row => row.style.display = 'none');
+    filteredRows.forEach(row => row.style.display = '');
+    
+    // Reorder rows in the table
+    filteredRows.forEach(row => tbody.appendChild(row));
+    
+    // Update visible count
+    document.getElementById('visibleCount').textContent = visibleCount;
+    
+    // Show no results message if needed
+    let noResultsMsg = document.getElementById('noResultsMessage');
+    if (visibleCount === 0 && rows.length > 0) {
+        if (!noResultsMsg) {
+            noResultsMsg = document.createElement('tr');
+            noResultsMsg.id = 'noResultsMessage';
+            noResultsMsg.innerHTML = '<td colspan="9" style="text-align: center; padding: 30px;"><i class="fas fa-search" style="font-size: 2rem; color: #999; margin-bottom: 10px;"></i><br>No policies found matching your criteria</td>';
+            tbody.appendChild(noResultsMsg);
+        }
+    } else if (noResultsMsg) {
+        noResultsMsg.remove();
+    }
+}
+
+function clearFilters() {
+    document.getElementById('searchPolicies').value = '';
+    document.getElementById('sortFilter').value = 'default';
+    filterAndSortPolicies();
+}
+
+// Event listeners
+document.getElementById('searchPolicies').addEventListener('keyup', filterAndSortPolicies);
+document.getElementById('sortFilter').addEventListener('change', filterAndSortPolicies);
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    filterAndSortPolicies();
+});
+</script>
+
+<!-- Add some basic styles for the filter bar if not already present in your CSS -->
+<style>
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #138496;
+}
+</style>
+{% endblock %}

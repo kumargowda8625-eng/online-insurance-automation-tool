@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Update Category - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 50px auto;">
+    <div class="card">
+        <div class="card-header" style="text-align: center;">
+            <i class="fas fa-edit" style="font-size: 3rem; color: var(--secondary-color); margin-bottom: 20px;"></i>
+            <h2>Update Category</h2>
+            <p>Edit policy category information</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('update_category', category_id=category.id) }}">
+            <div class="form-group">
+                <label for="name"><i class="fas fa-tag"></i> Category Name *</label>
+                <input type="text" class="form-control" id="name" name="name" required 
+                       value="{{ category.name }}" placeholder="e.g., Life Insurance">
+            </div>
+            
+            <div class="form-group">
+                <label for="description"><i class="fas fa-align-left"></i> Description</label>
+                <textarea class="form-control" id="description" name="description" rows="4" 
+                          placeholder="Describe what this category covers...">{{ category.description }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="icon"><i class="fas fa-icons"></i> Icon (Font Awesome class)</label>
+                <input type="text" class="form-control" id="icon" name="icon" 
+                       value="{{ category.icon }}" placeholder="e.g., fa-heart">
+                <small class="text-muted">Current icon: <i class="fas {{ category.icon }}"></i></small>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-save"></i> Update Category
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ url_for('admin_categories') }}" style="color: var(--secondary-color);">
+                    <i class="fas fa-arrow-left"></i> Back to Categories
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Preview icon as user types
+    document.getElementById('icon').addEventListener('keyup', function() {
+        let iconClass = this.value;
+        let previewIcon = document.getElementById('iconPreview');
+        
+        if (previewIcon) {
+            previewIcon.className = 'fas ' + iconClass;
+        } else {
+            let preview = document.createElement('i');
+            preview.id = 'iconPreview';
+            preview.className = 'fas ' + iconClass;
+            preview.style.marginLeft = '10px';
+            preview.style.fontSize = '1.5rem';
+            
+            let parent = this.parentElement;
+            let existingPreview = document.getElementById('iconPreview');
+            if (existingPreview) {
+                existingPreview.remove();
+            }
+            parent.appendChild(preview);
+        }
+    });
+</script>
+{% endblock %}

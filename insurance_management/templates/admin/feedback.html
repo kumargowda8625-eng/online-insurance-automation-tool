@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}User Feedback - SecureLife Insurance{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 30px;">User Feedback</h1>
+    
+    <!-- Statistics Cards -->
+    <div class="stats-grid" style="margin-bottom: 30px;">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-comment"></i></div>
+            <div class="stat-number">{{ total_feedback|default(0) }}</div>
+            <div class="stat-label">Total Feedback</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-star"></i></div>
+            <div class="stat-number">{{ avg_rating|default(0) }}</div>
+            <div class="stat-label">Average Rating</div>
+        </div>
+    </div>
+    
+    <!-- Feedback List -->
+    <div class="card">
+        <div class="card-header">
+            <h3>All Feedback</h3>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Rating</th>
+                        <th>Feedback</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if feedback_list and feedback_list|length > 0 %}
+                        {% for feedback in feedback_list %}
+                        <tr>
+                            <td>{{ feedback.id }}</td>
+                            <td>{{ feedback.full_name|default(feedback.username) }}</td>
+                            <td>{{ feedback.email }}</td>
+                            <td>
+                                <div style="color: #ffc107;">
+                                    {% for i in range(feedback.rating|int) %}
+                                        <i class="fas fa-star"></i>
+                                    {% endfor %}
+                                    {% for i in range(5 - feedback.rating|int) %}
+                                        <i class="far fa-star"></i>
+                                    {% endfor %}
+                                    ({{ feedback.rating }})
+                                </div>
+                            </td>
+                            <td>{{ feedback.comments|truncate(50) if feedback.comments else 'No comments' }}</td>
+                            <td>{{ feedback.feedback_date.strftime('%Y-%m-%d %H:%M') if feedback.feedback_date else 'N/A' }}</td>
+                            <td>
+                                <a href="{{ url_for('view_feedback', feedback_id=feedback.id) }}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                                <a href="{{ url_for('delete_feedback', feedback_id=feedback.id) }}" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this feedback?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <i class="fas fa-comment-slash" style="font-size: 3rem; color: #ccc; margin-bottom: 15px;"></i>
+                                <h3>No Feedback Yet</h3>
+                                <p>No feedback has been submitted by users.</p>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    margin: 0 2px;
+}
+
+.stat-card {
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    color: var(--secondary-color);
+    margin-bottom: 10px;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    color: #7f8c8d;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}
